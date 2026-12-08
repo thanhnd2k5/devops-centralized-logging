@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devops-centralized-logging.local/contracts/app-log.v1.json",
+  "title": "Backend Microservice Structured JSON Log v1",
+  "description": "Hợp đồng chuẩn cho mọi dòng application log JSON phát sinh từ order-service (đủ 5 cấp độ DEBUG..CRITICAL).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timestamp",
+    "app",
+    "log_type",
+    "service",
+    "instance",
+    "level",
+    "status_class",
+    "request_id",
+    "batch_id",
+    "event",
+    "duration_ms",
+    "message",
+    "context"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "app": {
+      "type": "string",
+      "const": "app"
+    },
+    "log_type": {
+      "type": "string",
+      "const": "app_json"
+    },
+    "service": {
+      "type": "string",
+      "enum": ["order-service"]
+    },
+    "instance": {
+      "type": "string",
+      "enum": ["order-service-1"]
+    },
+    "level": {
+      "type": "string",
+      "enum": ["DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"]
+    },
+    "status_class": {
+      "type": "string",
+      "const": "na"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "event": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{2,49}$"
+    },
+    "duration_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devops-centralized-logging.local/contracts/nginx-access-log.v1.json",
+  "title": "Nginx Structured JSON Access Log v1",
+  "description": "Hợp đồng chuẩn cho mọi dòng access log phát sinh từ cụm container Nginx (nginx-gateway, nginx-web-1, nginx-web-2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timestamp",
+    "app",
+    "log_type",
+    "service",
+    "instance",
+    "role",
+    "level",
+    "status",
+    "status_class",
+    "method",
+    "uri",
+    "request_id",
+    "remote_addr",
+    "upstream_addr",
+    "request_time",
+    "upstream_response_time",
+    "body_bytes_sent",
+    "http_user_agent",
+    "batch_id"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Mốc thời gian ISO-8601 phát sinh request ($time_iso8601)."
+    },
+    "app": {
+      "type": "string",
+      "const": "nginx"
+    },
+    "log_type": {
+      "type": "string",
+      "const": "nginx_access"
+    },
+    "service": {
+      "type": "string",
+      "enum": ["nginx-gateway", "nginx-web"]
+    },
+    "instance": {
+      "type": "string",
+      "enum": ["nginx-gateway-1", "nginx-web-1", "nginx-web-2"]
+    },
+    "role": {
+      "type": "string",
+      "enum": ["gateway", "upstream"]
+    },
+    "level": {
+      "type": "string",
+      "enum": ["INFO", "WARN", "ERROR"]
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "status_class": {
+      "type": "string",
+      "enum": ["2xx", "3xx", "4xx", "5xx", "other"]
+    },
+    "method": {
+      "type": "string",
+      "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]
+    },
+    "uri": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remote_addr": {
+      "type": "string",
+      "minLength": 1
+    },
+    "upstream_addr": {
+      "type": "string"
+    },
+    "request_time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "upstream_response_time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "body_bytes_sent": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "http_user_agent": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    }
+  }
+}

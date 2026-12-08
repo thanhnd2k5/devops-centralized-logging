@@ -1,0 +1,25 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime logs & temp benchmark artifacts
+*.log
+tmp/
+.tmp/
+
+# Build / Export archives (do not commit final zip into repo)
+*.zip
+docs/bao-cao/build/
+
+# Local course governance & audit notes (kept outside technical repo)
+.local/
