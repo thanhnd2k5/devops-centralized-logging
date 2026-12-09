@@ -188,7 +188,7 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 ### 5.1. Stack A — EFK (`Elasticsearch 8.17` + `Fluent Bit 3.2` + `Kibana 8.17`)
 
 1. **Fluent Bit (`infra/efk/fluent-bit/`):**
-   - `[SERVICE]`: `Flush 1`, `HTTP_Server On` (`:2020`), `storage.path /var/log/flb-storage/chunks`, `storage.backlog.mem_limit 10M`.
+   - `[SERVICE]`: `Flush 1`, `HTTP_Server On` (`:2020`), `Health_Check On` (`/api/v1/health` trả `ok`/HTTP 200 hoặc `error`/HTTP 500 — dùng trong `init-efk.ps1` và `verify-stack.ps1`), `storage.path /var/log/flb-storage/chunks`, `storage.backlog.mem_limit 10M`, `scheduler.cap 10` (retry tối đa mỗi 10s, phục hồi nhanh sau `D05`).
    - 3 `[INPUT]` (`tail`) với `storage.type filesystem`, `Read_from_Head true`, mỗi input một tệp `DB /var/log/flb-storage/flb_tail_<input>.db` riêng (không dùng chung SQLite giữa các input):
      - Tag `nginx.access` ← `/var/log/shared/nginx/*.access.json.log` (Parser `json_iso`).
      - Tag `app.json` ← `/var/log/shared/app/*.app.json.log` (Parser `json_iso`).
@@ -210,8 +210,8 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
    - **Kiểm soát Cardinality (`NFR-05`):** Tổng số stream tối đa trên lý thuyết = `15` (nginx) + `5` (app_json) + `2` (app_multiline) = **22 stream** — loại trừ hoàn toàn nguy cơ bùng nổ nhãn.
 2. **Grafana Loki 3.4 (`infra/loki/loki-config.yaml`):**
    - `auth_enabled: false`, `schema_config` dùng `v13` + `store: tsdb` + `object_store: filesystem`.
-   - `limits_config`: `ingestion_rate_mb: 32`, `ingestion_burst_size_mb: 64`, `per_stream_rate_limit: 16MB`, `reject_old_samples: true`, `reject_old_samples_max_age: 168h` (đủ rộng cho benchmark 20.000 log `D08` không bị `429`).
-   - Sử dụng endpoint `POST http://127.0.0.1:3100/flush` (kết hợp dừng gọn container nếu cần) trong kịch bản benchmark `D08` để đẩy toàn bộ chunk từ RAM ingester xuống đĩa trước khi đo dung lượng `loki-data`.
+   - `limits_config`: `ingestion_rate_mb: 32`, `ingestion_burst_size_mb: 64`, `per_stream_rate_limit: 16MB`, `reject_old_samples: true`, `reject_old_samples_max_age: 168h` (đủ rộng cho benchmark 20.000 log `D08` không bị `429`), `discover_service_name: []` (tắt label `service_name` mà Loki 3 tự gắn, giữ đúng 6 label theo `NFR-05`).
+   - Sử dụng endpoint `POST http://127.0.0.1:3100/flush` trong kịch bản benchmark `D08` để đẩy toàn bộ chunk từ RAM ingester xuống đĩa, chờ hàng đợi flush rỗng và `chunks/` ổn định rồi mới đo dung lượng (không tính `wal/`).
 3. **Grafana 11.6 Provisioning (`infra/loki/grafana/provisioning/`):**
    - `datasources/loki.yaml` (`uid: loki-main`).
    - `dashboards/`: 02 Dashboard JSON nạp tự động:
@@ -267,6 +267,8 @@ devops-centralized-logging/
     ├── traffic_generator.py
     ├── validate_contracts.py
     ├── verify-stack.ps1
-    ├── run-benchmark.ps1
+    ├── run-benchmark.ps1     # điều phối D08 (reset → up → init-efk → bench_measure → bench_report)
+    ├── bench_measure.py      # đo 1 profile: idle, time-to-queryable, dung lượng sau flush, Q1–Q4 cold/warm
+    ├── bench_report.py       # sinh d08-results.json, CSV, benchmark-summary.md, biểu đồ PNG
     └── reset-env.ps1
 ```

@@ -97,9 +97,11 @@ Tài liệu này lưu lại **lý do kỹ thuật, phương án thay thế và �
 - **Bối cảnh:** Quy mô **20.000 dòng Structured JSON** (~7.5–8.5 MB JSON thô) đủ lớn để bộc lộ rõ sự chênh lệch về RAM JVM vs Go, tỷ lệ phình/nén lưu trữ trên đĩa và độ trễ truy vấn inverted index vs chunk scan, nhưng vẫn hoàn tất gọn và ổn định trên máy 16GB RAM.
 - **Quyết định:**
   1. Sinh dataset **20.000 dòng JSON** ngay trước mỗi lượt đo (đồng bộ `timestamp` về thời điểm hiện tại để khớp cửa sổ truy vấn `[30m]` của Loki), tỷ lệ 80% `2xx` (16.000), 14% `4xx` (2.800), 6% `5xx` (1.200), kèm 10 bản ghi đích `bench-target-0001..0010` cho câu `Q4`.
-  2. Chạy cô lập từng profile (`efk`, `loki`) từ volume trống (`reset-env.ps1 -PurgeVolumes`), chờ ổn định 30s đo **RAM Idle**, sau đó đưa tệp dataset vào volume bằng thao tác **`mv` nguyên tử** để đo thời gian ingest & throughput công bằng.
-  3. **Bắt buộc flush dữ liệu xuống đĩa trước khi đo dung lượng volume:** gọi `_refresh` + `_forcemerge?max_num_segments=1` trên Elasticsearch; gọi `POST /flush` (và đảm bảo ingester ghi hết chunk xuống `/loki/chunks`) trên Loki.
-  4. Chạy `Q1`–`Q4` lặp **3 lần** lấy trung vị (median ms) và ghi rõ giới hạn môi trường single-node lab.
+  2. Chạy cô lập từng profile (`efk`, `loki`) từ volume trống (`reset-env.ps1 -PurgeVolumes`), chờ ổn định 30s đo **RAM Idle** (trung vị, tách theo vai trò storage/collector/UI để so sánh pipeline không bị giao diện chi phối), sau đó đưa tệp dataset vào volume bằng thao tác **`mv` nguyên tử**.
+  3. **Tách phép đếm khỏi phép lấy mẫu tài nguyên:** đếm bản ghi trong tiến trình mỗi 200 ms, `docker stats` chạy nền ~1 Hz. Lý do: phiên bản đầu chạy `docker stats --no-stream` + tiến trình đếm + `sleep 1` tuần tự (~3s/vòng), khiến thời gian ingest bị lượng tử hóa theo chu kỳ vòng lặp (EFK `6.279s` vs Loki `6.218s` — không phân biệt được). Chỉ số được báo cáo là **time-to-queryable** kèm độ phân giải đo.
+  4. **Bắt buộc flush dữ liệu xuống đĩa trước khi đo dung lượng:** `_refresh` + `_forcemerge?max_num_segments=1` trên Elasticsearch; trên Loki gọi `POST /flush` rồi chờ hàng đợi flush rỗng và `chunks/` ổn định (không `sleep` cố định). So sánh ES `store.size` với Loki **không tính WAL**.
+  5. Chạy `Q1`–`Q4` mỗi query **6 lượt** (1 cold + 5 warm), báo cáo riêng cold và trung vị warm, ghi rõ giới hạn môi trường single-node lab và dữ liệu tổng hợp.
+- **Đánh đổi:** Ở quy mô 20.000 dòng, các chỉ số thời gian chịu ảnh hưởng của độ trễ cố định trong pipeline; kết luận chính rút ra từ RAM và dung lượng lưu trữ, còn thời gian và độ trễ truy vấn chỉ mang tính minh họa xu hướng.
 
 ---
 

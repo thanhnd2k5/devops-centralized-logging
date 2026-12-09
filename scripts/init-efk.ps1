@@ -42,7 +42,8 @@ Wait-HttpOk -Name 'Elasticsearch' -Url "$EsUrl/_cluster/health" -MaxSeconds $Tim
 
 Wait-HttpOk -Name 'Fluent Bit' -Url "$FluentBitUrl/api/v1/health" -MaxSeconds 30 -Predicate {
     param($r)
-    return ($r.StatusCode -eq 200)
+    # Health_Check On (fluent-bit.conf): 200 "ok" when healthy, 500 "error" otherwise
+    return ($r.StatusCode -eq 200 -and ([string]$r.Content).Trim() -eq 'ok')
 }
 
 $templates = @(

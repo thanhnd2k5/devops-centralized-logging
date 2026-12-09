@@ -164,13 +164,18 @@ def record(cid, ok, detail):
         raise AssertionError(f"{cid} FAILED: {detail}")
 
 # 1. Endpoint & provisioning checks
-_, flb_h = http_json("http://127.0.0.1:2020/api/v1/health")
+# Fluent Bit Health_Check On: plain-text "ok" (HTTP 200) or "error" (HTTP 500), not JSON
+try:
+    with urllib.request.urlopen("http://127.0.0.1:2020/api/v1/health", timeout=10) as r:
+        flb_status, flb_body = r.status, r.read().decode("utf-8").strip()
+except urllib.error.HTTPError as e:
+    flb_status, flb_body = e.code, e.read().decode("utf-8", "replace").strip()
 _, gf_ds = http_json("http://127.0.0.1:3000/api/datasources")
 _, gf_dash = http_json("http://127.0.0.1:3000/api/search?type=dash-db")
 _, gf_rules = http_json("http://127.0.0.1:3000/api/v1/provisioning/alert-rules")
 _, kbn_dv = http_json("http://127.0.0.1:5601/api/data_views", headers={"kbn-xsrf": "true"})
 _, wh_alerts = http_json("http://127.0.0.1:9099/alerts")
-flb_ok = isinstance(flb_h, dict) and bool(flb_h)
+flb_ok = flb_status == 200 and flb_body == "ok"
 record(
     "HEALTH_PROVISIONING",
     flb_ok and len(gf_dash) >= 2 and any(r.get("title") == "NginxHigh5xxSpike" for r in gf_rules) and len(kbn_dv.get("data_view", [])) >= 3 and isinstance(wh_alerts, list),
@@ -228,7 +233,9 @@ record(
 _, lk_labels_resp = http_json("http://127.0.0.1:3100/loki/api/v1/labels")
 lk_labels = set(lk_labels_resp.get("data", []))
 forbidden = {"request_id", "uri", "remote_addr", "batch_id", "filename"}
-record("NFR05_LOKI_LABELS", lk_labels.isdisjoint(forbidden) and {"app", "log_type", "service", "instance", "level", "status_class"}.issubset(lk_labels), f"labels={sorted(lk_labels)}")
+allowed_labels = {"app", "log_type", "service", "instance", "level", "status_class"}
+# Exactly the 6 contracted labels: catches forbidden high-cardinality labels AND auto-added ones (e.g. Loki 3 service_name)
+record("NFR05_LOKI_LABELS", lk_labels.isdisjoint(forbidden) and lk_labels == allowed_labels, f"labels={sorted(lk_labels)} extra={sorted(lk_labels - allowed_labels)}")
 
 out = {"status": "PASS", "batch_prefix": batch_prefix, "checks": checks}
 print(json.dumps(out, indent=2, ensure_ascii=False))
