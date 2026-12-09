@@ -88,6 +88,8 @@ Tài liệu này lưu lại **lý do kỹ thuật, phương án thay thế và �
 - **Quyết định:**
   1. Chạy Elasticsearch single-node (`discovery.type=single-node`, `xpack.security.enabled=false`, `ingest.geoip.downloader.enabled=false`, `ES_JAVA_OPTS=-Xms512m -Xmx512m`, `mem_limit: 1536m`), cấp `mem_limit: 1536m` (`NODE_OPTIONS=--max-old-space-size=768`) cho Kibana để tránh OOM khi khởi chạy và vẽ Lens, bind toàn bộ cổng host vào `127.0.0.1`.
   2. Không dựng live **Elasticsearch ILM Rollover** hay **Loki Compactor Retention** trong Docker Compose lab (vì phức tạp khi bootstrap alias và không quan sát được xóa thực tế theo chu kỳ ngày trong phiên lab ngắn), mà phân tích đầy đủ cơ chế **Hot–Warm–Cold–Delete (ES ILM)**, **Per-Level Retention (Loki Compactor)** và **TLS/RBAC/HA Cluster** trong mục **Production Hardening Checklist** của báo cáo.
+  3. Grafana cho phép truy cập ẩn danh nhưng chỉ với vai trò **`Viewer`** (xem dashboard khi demo); mọi thao tác cấu hình/alerting/API cần đăng nhập `admin/admin`. Mật khẩu mặc định và `auth_enabled: false` của Loki vẫn là **dev mode** — đưa vào Production Hardening cùng mục 2.
+  4. Index Template của ES được cài bởi job một lần `es-init` chạy **trước** `fluent-bit` (`depends_on: service_completed_successfully`) thay vì bởi script tay, loại bỏ khoảng hở để log đầu tiên bị dynamic mapping sai kiểu.
 
 ---
 
@@ -97,9 +99,11 @@ Tài liệu này lưu lại **lý do kỹ thuật, phương án thay thế và �
 - **Bối cảnh:** Quy mô **20.000 dòng Structured JSON** (~7.5–8.5 MB JSON thô) đủ lớn để bộc lộ rõ sự chênh lệch về RAM JVM vs Go, tỷ lệ phình/nén lưu trữ trên đĩa và độ trễ truy vấn inverted index vs chunk scan, nhưng vẫn hoàn tất gọn và ổn định trên máy 16GB RAM.
 - **Quyết định:**
   1. Sinh dataset **20.000 dòng JSON** ngay trước mỗi lượt đo (đồng bộ `timestamp` về thời điểm hiện tại để khớp cửa sổ truy vấn `[30m]` của Loki), tỷ lệ 80% `2xx` (16.000), 14% `4xx` (2.800), 6% `5xx` (1.200), kèm 10 bản ghi đích `bench-target-0001..0010` cho câu `Q4`.
-  2. Chạy cô lập từng profile (`efk`, `loki`) từ volume trống (`reset-env.ps1 -PurgeVolumes`), chờ ổn định 30s đo **RAM Idle**, sau đó đưa tệp dataset vào volume bằng thao tác **`mv` nguyên tử** để đo thời gian ingest & throughput công bằng.
-  3. **Bắt buộc flush dữ liệu xuống đĩa trước khi đo dung lượng volume:** gọi `_refresh` + `_forcemerge?max_num_segments=1` trên Elasticsearch; gọi `POST /flush` (và đảm bảo ingester ghi hết chunk xuống `/loki/chunks`) trên Loki.
-  4. Chạy `Q1`–`Q4` lặp **3 lần** lấy trung vị (median ms) và ghi rõ giới hạn môi trường single-node lab.
+  2. Chạy cô lập từng profile (`efk`, `loki`) từ volume trống (`reset-env.ps1 -PurgeVolumes`), chờ ổn định 30s đo **RAM Idle** (trung vị, tách theo vai trò storage/collector/UI để so sánh pipeline không bị giao diện chi phối), sau đó đưa tệp dataset vào volume bằng thao tác **`mv` nguyên tử**.
+  3. **Tách phép đếm khỏi phép lấy mẫu tài nguyên:** đếm bản ghi trong tiến trình mỗi 200 ms, `docker stats` chạy nền ~1 Hz. Lý do: phiên bản đầu chạy `docker stats --no-stream` + tiến trình đếm + `sleep 1` tuần tự (~3s/vòng), khiến thời gian ingest bị lượng tử hóa theo chu kỳ vòng lặp (EFK `6.279s` vs Loki `6.218s` — không phân biệt được). Chỉ số được báo cáo là **time-to-queryable** kèm độ phân giải đo.
+  4. **Bắt buộc flush dữ liệu xuống đĩa trước khi đo dung lượng:** `_refresh` + `_forcemerge?max_num_segments=1` trên Elasticsearch; trên Loki gọi `POST /flush` rồi chờ hàng đợi flush rỗng và `chunks/` ổn định (không `sleep` cố định). So sánh ES `store.size` với Loki **không tính WAL**.
+  5. Chạy `Q1`–`Q4` mỗi query **6 lượt** (1 cold + 5 warm), báo cáo riêng cold và trung vị warm, ghi rõ giới hạn môi trường single-node lab và dữ liệu tổng hợp.
+- **Đánh đổi:** Ở quy mô 20.000 dòng, các chỉ số thời gian chịu ảnh hưởng của độ trễ cố định trong pipeline; kết luận chính rút ra từ RAM và dung lượng lưu trữ, còn thời gian và độ trễ truy vấn chỉ mang tính minh họa xu hướng.
 
 ---
 
@@ -118,5 +122,6 @@ Tài liệu này lưu lại **lý do kỹ thuật, phương án thay thế và �
 - **Bối cảnh:** Áp dụng nguyên tắc phòng vệ chiều sâu (*Defense-in-Depth*): chặn rò rỉ dữ liệu nhạy cảm ngay trên đường ống log trước khi ghi xuống kho lưu trữ.
 - **Quyết định:** Áp dụng đồng bộ 4 quy tắc ẩn danh (`email`, `card_number`, `phone` VN, `Bearer token`) tại:
   - **Fluent Bit:** `infra/efk/fluent-bit/pii_mask.lua` dùng **Lua Patterns** chuẩn (`%d`, `%w`, `%f[%d]`, duyệt đệ quy toàn bộ bảng record gồm cả nested `context`).
-  - **Grafana Alloy:** `stage.replace` dùng **Go RE2** với named capture group `(?P<pii>...)` trên dòng thô trước `stage.json`.
+  - **Grafana Alloy:** `stage.replace` dùng **Go RE2** với named capture group `(?P<pii>...)` trên dòng thô, đặt **sau** `stage.json`/`stage.labels` (parse trước, che sau) để bước che không thể làm dòng mất nhãn; có thêm mẫu riêng cho số JSON trần 16 chữ số thay bằng chuỗi có nháy để giữ JSON hợp lệ.
+  - **Giá trị kiểu số:** cả hai engine đều coi số có phần nguyên 16 chữ số (ví dụ `"amount": 4111111111111111`) là số thẻ và thay bằng chuỗi `"[REDACTED_CARD]"`; phía ES bật `ignore_malformed` trên index `app-logs-*` để tài liệu không bị từ chối khi trường đó đã map là `long`.
 - **Đánh đổi:** Tốn thêm một lượng nhỏ CPU cho khớp mẫu trên pipeline, đổi lại bảo đảm `0` bản ghi chứa chuỗi PII gốc tồn tại trong Elasticsearch và Loki (`D06`).

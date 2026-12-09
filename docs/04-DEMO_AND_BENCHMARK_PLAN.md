@@ -131,15 +131,16 @@
 ### D08 — Benchmark định lượng **20.000 dòng log**: EFK vs Grafana Loki
 - **Dataset chuẩn hóa:** Đúng **20.000 dòng Structured JSON Nginx Log** (~7.5–8.5 MB văn bản JSON thô), phân bổ 3 tệp (`gateway`: 10.000, `web-1`: 5.000, `web-2`: 5.000), tỷ lệ **80% `2xx` (16.000), 14% `4xx` (2.800), 6% `5xx` (1.200)**, gắn `batch_id="bench-20k"` và chèn sẵn 10 mã mục tiêu `request_id="bench-target-0001..0010"` cho truy vấn `Q4`.
 - **Quy trình đo công bằng & chống sai số (`ADR-008`):**
-  1. Trước mỗi profile (`efk`, `loki`): chạy `scripts/reset-env.ps1 -PurgeVolumes`, khởi chạy cô lập profile, chờ 30 giây ổn định để ghi nhận **RAM Idle (MB)**.
+  0. **Phân lớp thực thi:** `scripts/run-benchmark.ps1` chỉ điều phối (reset → `up` → `init-efk`); toàn bộ phép đo nằm trong `scripts/bench_measure.py` và báo cáo trong `scripts/bench_report.py` (Python stdlib + matplotlib, chạy giống nhau trên Windows/macOS/Linux).
+  1. Trước mỗi profile (`efk`, `loki`): chạy `scripts/reset-env.ps1 -PurgeVolumes`, khởi chạy cô lập profile, chờ 30 giây ổn định rồi lấy **trung vị** RAM/CPU trong 6 giây để ghi nhận **RAM Idle (MiB)**, tách theo vai trò: storage (ES/Loki), collector (Fluent Bit/Alloy), UI (Kibana/Grafana), workload, alert-webhook.
   2. **Đồng bộ timestamp:** sinh bộ dataset 20.000 dòng với `timestamp` nằm trong khoảng 5 phút gần nhất tại thời điểm chạy để bảo đảm mọi câu truy vấn `[30m]` của Loki phủ 100% dữ liệu.
-  3. **Nạp nguyên tử (Atomic Move):** đưa 3 tệp dataset vào `/var/log/shared/nginx/` bằng thao tác `mv` nguyên tử (từ thư mục tạm trên cùng volume) để bắt đầu tính thời gian ingest chính xác, đồng thời lấy mẫu `docker stats --no-stream` mỗi 2 giây đo **RAM Peak (MB)** và **CPU Peak/Avg (%)**.
-  4. Kết thúc tính thời gian ingest khi backend API đếm đủ `20.000` bản ghi → tính **Throughput (dòng/giây)**.
+  3. **Nạp nguyên tử (Atomic Move):** đưa 3 tệp dataset vào `/var/log/shared/nginx/` bằng thao tác `mv` nguyên tử (từ thư mục tạm trên cùng volume, tên tệp `bench-*.access.json.log` để không ghi đè tệp log Nginx đang mở). RAM/CPU được lấy từ luồng `docker stats` chạy nền (~1 Hz, loại bỏ khung lặp) trong suốt cửa sổ ingest + 3 giây sau đó → **RAM Peak (MiB, tổng & theo vai trò)** và **CPU Peak/Avg (%)**, kèm số khung mẫu thực tế.
+  4. Số bản ghi (lọc `batch_id="bench-20k"` trên cả ES và Loki) được poll **trong tiến trình mỗi 200 ms**, tách khỏi việc lấy mẫu `docker stats`, ghi nhận **thời điểm bản ghi đầu tiên truy vấn được** và **thời điểm đủ `20.000`** (time-to-queryable) cùng **độ phân giải thực tế** (chu kỳ poll đo được). Throughput (dòng/giây) chỉ là quy đổi `20.000 / time-to-queryable` và **bao gồm độ trễ cố định của pipeline** (Fluent Bit `Flush 1`, ES refresh 1s, Alloy batch ~1s), không phải năng lực ingest tối đa.
   5. **Flush đĩa trước khi đo dung lượng volume (MB):**
-     - **Elasticsearch:** gọi `POST /nginx-logs-*/_refresh` và `POST /nginx-logs-*/_forcemerge?max_num_segments=1`, sau đó đo kích thước `es-data`.
-     - **Loki:** gọi `POST http://127.0.0.1:3100/flush` (và xác nhận chunk đã đẩy từ RAM ingester xuống `/loki/chunks`), sau đó đo kích thước `loki-data`.
-     - Đối chiếu cả hai với kích thước file JSON thô ban đầu để tính **tỷ lệ phình index / tỷ lệ nén đĩa**.
-  6. **Độ trễ 4 câu truy vấn đối chứng (ms — lặp 3 lần lấy trung vị):**
+     - **Elasticsearch:** gọi `POST /nginx-logs-*/_refresh` và `POST /nginx-logs-*/_forcemerge?max_num_segments=1`; chỉ số so sánh = `store.size` của `nginx-logs-*` (index + doc values + `_source`). Đồng thời reindex cùng 20.000 document sang một index tạm dùng `_id` tự sinh để **định lượng chi phí `Generate_ID`** (`_id` băm nội dung chống trùng khi retry).
+     - **Loki:** gọi `POST http://127.0.0.1:3100/flush`, chờ tới khi `loki_ingester_flush_queue_length == 0` và kích thước `/loki/chunks` ổn định 2 lần đo liên tiếp; chỉ số so sánh = `loki-data` **trừ `wal/`** (chunks nén + index TSDB). WAL là bản ghi chưa nén để phục hồi, được báo riêng.
+     - Đối chiếu cả hai với kích thước file JSON thô ban đầu để tính **tỷ lệ phình index / tỷ lệ nén đĩa**; báo cáo nêu rõ dữ liệu tổng hợp có độ lặp cao nên tỷ lệ nén lạc quan hơn log thực tế.
+  6. **Độ trễ 4 câu truy vấn đối chứng (ms — mỗi query 6 lượt: báo riêng lượt đầu *cold* và trung vị 5 lượt *warm*; Q2 của Loki dùng instant query):**
 
 | Mã Query | Mô tả truy vấn | Elasticsearch (`POST /nginx-logs-*/_search`) | Loki (`GET /loki/api/v1/query_range`) |
 |---|---|---|---|

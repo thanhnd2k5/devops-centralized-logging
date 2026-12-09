@@ -80,12 +80,14 @@ try {
         [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $EvidenceDir).Path 'validate-contracts.json'), ($contractJson -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
     }
 
-    Write-Host '[verify-stack] Waiting up to 15s for EFK and Loki ingestion, then asserting D01-D04, D06, NFR-05...' -ForegroundColor Cyan
+    Write-Host '[verify-stack] Waiting up to 20s for EFK and Loki ingestion, then asserting D01-D04, D06, NFR-05...' -ForegroundColor Cyan
 
     $pyAssertScript = @'
-import http.client, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, http.client, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 batch_prefix = sys.argv[1]
+# Grafana anonymous role is Viewer (docker-compose.yml); datasource & provisioning APIs need admin.
+GF_AUTH = {"Authorization": "Basic " + base64.b64encode(b"admin:admin").decode("ascii")}
 evidence_dir = sys.argv[2] if len(sys.argv) > 2 else ""
 
 def http_json(url, method="GET", body=None, headers=None):
@@ -164,13 +166,18 @@ def record(cid, ok, detail):
         raise AssertionError(f"{cid} FAILED: {detail}")
 
 # 1. Endpoint & provisioning checks
-_, flb_h = http_json("http://127.0.0.1:2020/api/v1/health")
-_, gf_ds = http_json("http://127.0.0.1:3000/api/datasources")
-_, gf_dash = http_json("http://127.0.0.1:3000/api/search?type=dash-db")
-_, gf_rules = http_json("http://127.0.0.1:3000/api/v1/provisioning/alert-rules")
+# Fluent Bit Health_Check On: plain-text "ok" (HTTP 200) or "error" (HTTP 500), not JSON
+try:
+    with urllib.request.urlopen("http://127.0.0.1:2020/api/v1/health", timeout=10) as r:
+        flb_status, flb_body = r.status, r.read().decode("utf-8").strip()
+except urllib.error.HTTPError as e:
+    flb_status, flb_body = e.code, e.read().decode("utf-8", "replace").strip()
+_, gf_ds = http_json("http://127.0.0.1:3000/api/datasources", headers=GF_AUTH)
+_, gf_dash = http_json("http://127.0.0.1:3000/api/search?type=dash-db", headers=GF_AUTH)
+_, gf_rules = http_json("http://127.0.0.1:3000/api/v1/provisioning/alert-rules", headers=GF_AUTH)
 _, kbn_dv = http_json("http://127.0.0.1:5601/api/data_views", headers={"kbn-xsrf": "true"})
 _, wh_alerts = http_json("http://127.0.0.1:9099/alerts")
-flb_ok = isinstance(flb_h, dict) and bool(flb_h)
+flb_ok = flb_status == 200 and flb_body == "ok"
 record(
     "HEALTH_PROVISIONING",
     flb_ok and len(gf_dash) >= 2 and any(r.get("title") == "NginxHigh5xxSpike" for r in gf_rules) and len(kbn_dv.get("data_view", [])) >= 3 and isinstance(wh_alerts, list),
@@ -198,10 +205,11 @@ record(
 )
 
 # 4. D03 - X-Request-ID correlation & slow >= 0.5s
-es_trace = es_count("nginx-logs-*,app-logs-*", {"query": {"term": {"request_id": "demo-trace-crit-01"}}})
-lk_trace = sum(len(s["values"]) for s in loki_range('{log_type=~"nginx_access|app_json"} | json | request_id="demo-trace-crit-01"'))
-es_slow = es_count("nginx-logs-*", {"query": {"bool": {"must": [{"term": {"instance": "nginx-gateway-1"}}, {"range": {"request_time": {"gte": 0.5}}}]}}})
-lk_slow = sum(len(s["values"]) for s in loki_range('{app="nginx", instance="nginx-gateway-1"} | json | request_time >= 0.5'))
+d03_batch = f"{batch_prefix}-d03"
+es_trace = es_count("nginx-logs-*,app-logs-*", {"query": {"bool": {"must": [{"term": {"request_id": "demo-trace-crit-01"}}, {"term": {"batch_id": d03_batch}}]}}})
+lk_trace = sum(len(s["values"]) for s in loki_range(f'{{log_type=~"nginx_access|app_json"}} |= "{d03_batch}" | json | request_id="demo-trace-crit-01" | batch_id="{d03_batch}"'))
+es_slow = es_count("nginx-logs-*", {"query": {"bool": {"must": [{"term": {"instance": "nginx-gateway-1"}}, {"term": {"batch_id": d03_batch}}, {"range": {"request_time": {"gte": 0.5}}}]}}})
+lk_slow = sum(len(s["values"]) for s in loki_range(f'{{app="nginx", instance="nginx-gateway-1"}} |= "{d03_batch}" | json | batch_id="{d03_batch}" | request_time >= 0.5'))
 record("D03_TRACE_AND_SLOW", es_trace >= 2 and lk_trace >= 2 and es_slow >= 3 and lk_slow >= 3, f"es_trace={es_trace} lk_trace={lk_trace} es_slow={es_slow} lk_slow={lk_slow}")
 
 # 5. D04 - Multiline grouping count == 5 on both EFK & Loki
@@ -227,7 +235,9 @@ record(
 _, lk_labels_resp = http_json("http://127.0.0.1:3100/loki/api/v1/labels")
 lk_labels = set(lk_labels_resp.get("data", []))
 forbidden = {"request_id", "uri", "remote_addr", "batch_id", "filename"}
-record("NFR05_LOKI_LABELS", lk_labels.isdisjoint(forbidden) and {"app", "log_type", "service", "instance", "level", "status_class"}.issubset(lk_labels), f"labels={sorted(lk_labels)}")
+allowed_labels = {"app", "log_type", "service", "instance", "level", "status_class"}
+# Exactly the 6 contracted labels: catches forbidden high-cardinality labels AND auto-added ones (e.g. Loki 3 service_name)
+record("NFR05_LOKI_LABELS", lk_labels.isdisjoint(forbidden) and lk_labels == allowed_labels, f"labels={sorted(lk_labels)} extra={sorted(lk_labels - allowed_labels)}")
 
 out = {"status": "PASS", "batch_prefix": batch_prefix, "checks": checks}
 print(json.dumps(out, indent=2, ensure_ascii=False))

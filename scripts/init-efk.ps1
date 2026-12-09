@@ -42,22 +42,25 @@ Wait-HttpOk -Name 'Elasticsearch' -Url "$EsUrl/_cluster/health" -MaxSeconds $Tim
 
 Wait-HttpOk -Name 'Fluent Bit' -Url "$FluentBitUrl/api/v1/health" -MaxSeconds 30 -Predicate {
     param($r)
-    return ($r.StatusCode -eq 200)
+    # Health_Check On (fluent-bit.conf): 200 "ok" when healthy, 500 "error" otherwise
+    return ($r.StatusCode -eq 200 -and ([string]$r.Content).Trim() -eq 'ok')
 }
 
-$templates = @(
-    @{ Name = 'nginx-logs-template'; File = Join-Path $RepoRoot 'infra\efk\elasticsearch\nginx-index-template.json' },
-    @{ Name = 'app-logs-template';   File = Join-Path $RepoRoot 'infra\efk\elasticsearch\app-index-template.json' }
-)
-
-foreach ($tpl in $templates) {
-    $body = Get-Content -Path $tpl.File -Raw -Encoding UTF8
-    $uri = "$EsUrl/_index_template/$($tpl.Name)"
-    $res = Invoke-RestMethod -Method Put -Uri $uri -ContentType 'application/json; charset=utf-8' -Body $body
-    if (-not $res.acknowledged) {
-        throw "Elasticsearch did not acknowledge template $($tpl.Name)"
+# Index templates are installed by the one-shot `es-init` service (docker-compose.yml)
+# BEFORE fluent-bit starts (depends_on: service_completed_successfully). Here we only
+# assert they exist, so a stack started some other way fails loudly instead of
+# silently indexing with dynamic mappings.
+foreach ($tplName in @('nginx-logs-template', 'app-logs-template')) {
+    try {
+        $res = Invoke-RestMethod -Method Get -Uri "$EsUrl/_index_template/$tplName"
     }
-    Write-Host "[init-efk] Installed ES index template: $($tpl.Name)" -ForegroundColor Cyan
+    catch {
+        throw "ES index template $tplName missing - check 'docker compose logs es-init'"
+    }
+    if (-not $res.index_templates -or $res.index_templates.Count -lt 1) {
+        throw "ES index template $tplName missing - check 'docker compose logs es-init'"
+    }
+    Write-Host "[init-efk] ES index template present (installed by es-init): $tplName" -ForegroundColor Cyan
 }
 
 $savedObjectsFile = Join-Path $RepoRoot 'infra\efk\kibana\saved-objects.ndjson'

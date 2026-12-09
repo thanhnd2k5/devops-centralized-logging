@@ -72,7 +72,7 @@ Tài liệu này là bản vẽ kỹ thuật chuẩn để triển khai `docker-
 
 ## 2. Hợp đồng Dịch vụ, Cổng, Profiles & Ngân sách Tài nguyên
 
-Mạng nội bộ duy nhất: `logging-net` (bridge). Mọi cổng ánh xạ ra máy host đều ràng buộc vào `127.0.0.1` (`ADR-007`). Tổng cộng có **11 dịch vụ** trong `docker-compose.yml` thuộc **3 profiles** (`efk`, `loki`, `all`).
+Mạng nội bộ duy nhất: `logging-net` (bridge). Mọi cổng ánh xạ ra máy host đều ràng buộc vào `127.0.0.1` (`ADR-007`). Tổng cộng có **11 dịch vụ thường trực** trong `docker-compose.yml` thuộc **3 profiles** (`efk`, `loki`, `all`), cộng thêm **01 job khởi tạo một lần** `es-init` (profile `efk`/`all`) chạy xong là thoát nên không xuất hiện trong `docker compose ps` và không tiêu tốn RAM ở trạng thái vận hành.
 
 > **Lưu ý image tag:** Phiên bản dưới đây là baseline mục tiêu; cần xác minh pull thành công và lưu digest thực tế vào `docs/evidence/D00-env/` ở Bước 0 triển khai.
 
@@ -89,6 +89,7 @@ Mạng nội bộ duy nhất: `logging-net` (bridge). Mọi cổng ánh xạ ra 
 | 9 | `alloy` | `grafana/alloy:v1.8.2` | `loki`, `all` | `127.0.0.1:12345:12345` | `256m` | `GET /-/ready` |
 | 10 | `grafana` | `grafana/grafana:11.6.0` | `loki`, `all` | `127.0.0.1:3000:3000` | `384m` | `GET /api/health` |
 | 11 | `alert-webhook` | Build `services/alert-webhook` (`python:3.12-alpine`) | `loki`, `all` | `127.0.0.1:9099:9099` | `64m` | `GET /health` |
+| — | `es-init` *(job một lần)* | `docker.elastic.co/elasticsearch/elasticsearch:8.17.2` (dùng lại image, chỉ chạy `bash` + `curl`) | `efk`, `all` | — | `64m` | `Exited (0)` — `fluent-bit` chờ `service_completed_successfully` |
 
 ### Ngân sách RAM trần theo từng Profile (đối chiếu `NFR-02`)
 
@@ -105,7 +106,7 @@ Mạng nội bộ duy nhất: `logging-net` (bridge). Mọi cổng ánh xạ ra 
 |---|---|---|
 | `shared-logs` | 4 Workload (`:rw`), `fluent-bit` & `alloy` (`:ro`) | Chứa toàn bộ tệp log nguồn (`nginx/`, `app/`) |
 | `es-data` | `elasticsearch` (`/usr/share/elasticsearch/data`) | Dữ liệu Lucene index của Elasticsearch (đo dung lượng `D08`) |
-| `flb-state` | `fluent-bit` (`/var/log/flb-storage`) | Checkpoint SQLite `tail.db` và disk chunk buffer (`D05`) |
+| `flb-state` | `fluent-bit` (`/var/log/flb-storage`) | Checkpoint SQLite riêng cho từng input (`flb_tail_nginx.db`, `flb_tail_app.db`, `flb_tail_multiline.db`) và disk chunk buffer (`D05`) |
 | `loki-data` | `loki` (`/loki`) | TSDB index và chunk nén của Loki (đo dung lượng `D08`) |
 | `alloy-state` | `alloy` (`/var/lib/alloy/data`) | Lưu tệp vị trí đọc (`positions.yml`) của Grafana Alloy |
 | `grafana-data` | `grafana` (`/var/lib/grafana`) | Trạng thái SQLite & alerting của Grafana |
@@ -173,12 +174,14 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 | Loại PII | Chuỗi thay thế | Fluent Bit — **Lua Pattern** (`pii_mask.lua`) | Grafana Alloy — **Go RE2** (`stage.replace` capture group) |
 |---|---|---|---|
 | Email | `[REDACTED_EMAIL]` | `[%w%._%%%+%-]+@[%w%.%-]+%.%a%a+` | `(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})` |
-| Số thẻ (16 số) | `[REDACTED_CARD]` | `%f[%d]%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d%f[%D]` | `(?:\b)(?P<pii>\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})(?:\b)` |
-| Số điện thoại VN | `[REDACTED_PHONE]` | `%f[%d]0[35789]%d%d%d%d%d%d%d%d%f[%D]` | `(?:\b)(?P<pii>0[35789]\d{8})(?:\b)` |
+| Số thẻ (16 số) | `[REDACTED_CARD]` | `%f[%d]%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d%f[%D]` | `(?:^\|[^0-9])(?P<pii>\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})(?:[^0-9]\|$)` |
+| Số điện thoại VN | `[REDACTED_PHONE]` | `%f[%d]0[35789]%d%d%d%d%d%d%d%d%f[%D]` | `(?:^\|[^0-9])(?P<pii>0[35789]\d{8})(?:[^0-9]\|$)` |
 | Bearer Token / JWT | `Bearer [REDACTED_TOKEN]` | `Bearer%s+[%w%-%.%_~%+/]+=*` | `Bearer\s+(?P<pii>[A-Za-z0-9\-._~+/]+=*)` → replace `[REDACTED_TOKEN]` |
+| Số thẻ dạng **số JSON trần** (`"amount": 4111111111111111`) | `"[REDACTED_CARD]"` (chuỗi có nháy) | Nhánh `type(val) == "number"` trong `mask_value`: `1e15 <= |val| < 1e16` | `(?:^\|[^\\])":\s*(?P<pii>-?\d{16}(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*[,}\]]` → replace `"[REDACTED_CARD]"` (chạy trước mẫu thẻ tổng quát) |
 
-- **Trên Fluent Bit:** `pii_mask.lua` duyệt đệ quy qua toàn bộ record Lua (cả trường chuỗi cấp 1 như `message`, `uri`, `log` lẫn mọi trường con trong nested table `context`) nên không làm hỏng cấu trúc JSON.
-- **Trên Grafana Alloy:** `stage.replace` chạy trên dòng log thô trước `stage.json`, chỉ thay đúng nội dung trong group `pii` bằng chuỗi ASCII thuần `[REDACTED_*]` (không chứa dấu `"` hay `\`) nên bảo toàn 100% cú pháp JSON.
+- **Trên Fluent Bit:** `pii_mask.lua` duyệt đệ quy qua toàn bộ record Lua (cả trường chuỗi cấp 1 như `message`, `uri`, `log` lẫn mọi trường con trong nested table `context`) nên không làm hỏng cấu trúc JSON. Giá trị **kiểu số** có phần nguyên đúng 16 chữ số (ví dụ `{"amount": 4111111111111111}`) cũng bị thay bằng chuỗi `"[REDACTED_CARD]"`; `app-index-template.json` bật `index.mapping.ignore_malformed: true` để ES vẫn index tài liệu khi trường đó đã được map là `long` (trường bị bỏ qua được liệt kê trong `_ignored`).
+- **Ranh giới số thống nhất 2 engine:** Lua dùng frontier `%f[%d]`/`%f[%D]`; RE2 không hỗ trợ lookaround nên dùng ký tự không-phải-số `(?:^|[^0-9])`…`(?:[^0-9]|$)` thay cho `\b` (vì `\b` bỏ sót số dính liền chữ cái/`_` hoặc escape JSON như `\n0987…`). Do ký tự biên bị "tiêu thụ", Alloy chạy mỗi mẫu thẻ/SĐT **2 lượt** để bắt các giá trị chỉ cách nhau 1 ký tự.
+- **Trên Grafana Alloy:** thứ tự là **parse trước, che sau** — `stage.json` → `stage.timestamp` → `stage.labels` chạy trước, rồi mới tới chuỗi `stage.replace` trên dòng thô (giống thứ tự parser → Lua của Fluent Bit). Nhờ vậy nhãn/timestamp luôn được trích từ dòng gốc còn nguyên, và bước che PII không bao giờ làm một dòng mất hết nhãn (dòng không có nhãn sẽ bị Loki từ chối âm thầm). `stage.replace` chỉ thay đúng nội dung trong group `pii` bằng chuỗi ASCII thuần `[REDACTED_*]` (không chứa dấu `"` hay `\`) nên bảo toàn cú pháp JSON; riêng **số JSON trần 16 chữ số** đứng sau `":` được thay bằng chuỗi **có dấu nháy** `"[REDACTED_CARD]"` để `| json` trong LogQL vẫn parse được.
 
 ---
 
@@ -187,31 +190,33 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 ### 5.1. Stack A — EFK (`Elasticsearch 8.17` + `Fluent Bit 3.2` + `Kibana 8.17`)
 
 1. **Fluent Bit (`infra/efk/fluent-bit/`):**
-   - `[SERVICE]`: `Flush 1`, `HTTP_Server On` (`:2020`), `storage.path /var/log/flb-storage/chunks`, `storage.backlog.mem_limit 10M`.
-   - 3 `[INPUT]` (`tail`) với `storage.type filesystem`, `Read_from_Head true`, `DB /var/log/flb-storage/flb_tail.db`:
+   - `[SERVICE]`: `Flush 1`, `HTTP_Server On` (`:2020`), `Health_Check On` (`/api/v1/health` trả `ok`/HTTP 200 hoặc `error`/HTTP 500 — dùng trong `init-efk.ps1` và `verify-stack.ps1`), `storage.path /var/log/flb-storage/chunks`, `storage.backlog.mem_limit 10M`, `scheduler.cap 10` (retry tối đa mỗi 10s, phục hồi nhanh sau `D05`).
+   - 3 `[INPUT]` (`tail`) với `storage.type filesystem`, `Read_from_Head true`, mỗi input một tệp `DB /var/log/flb-storage/flb_tail_<input>.db` riêng (không dùng chung SQLite giữa các input):
      - Tag `nginx.access` ← `/var/log/shared/nginx/*.access.json.log` (Parser `json_iso`).
      - Tag `app.json` ← `/var/log/shared/app/*.app.json.log` (Parser `json_iso`).
      - Tag `app.multiline` ← `/var/log/shared/app/*.multiline.log` (`multiline.parser py_traceback`).
    - `[FILTER]` (`lua`): gọi `pii_mask.lua` làm sạch đệ quy toàn bộ 4 mẫu PII trên cả 3 tag.
-   - `[OUTPUT]` (`es`): đẩy `nginx.access` vào `nginx-logs-YYYY.MM.DD`, `app.*` vào `app-logs-YYYY.MM.DD`, đặt `Suppress_Type_Name On`, `Retry_Limit False` (giữ log trên đĩa khi ES dừng ở `D05`).
+   - `[OUTPUT]` (`es`): đẩy `nginx.access` vào `nginx-logs-YYYY.MM.DD`, `app.*` vào `app-logs-YYYY.MM.DD`, đặt `Suppress_Type_Name On`, `Retry_Limit False` (giữ log trên đĩa khi ES dừng ở `D05`), `Generate_ID On` (`_id` băm từ nội dung bản ghi → retry không sinh document trùng, giữ chính xác số đếm `400/400` và `20.000`).
 2. **Elasticsearch (`infra/efk/elasticsearch/`):**
    - Cấu hình single-node lab: `discovery.type=single-node`, `xpack.security.enabled=false`, `ingest.geoip.downloader.enabled=false` (chạy offline sạch không gọi internet), `ES_JAVA_OPTS=-Xms512m -Xmx512m`.
-   - `nginx-index-template.json` & `app-index-template.json`: `number_of_shards: 1`, `number_of_replicas: 0`, explicit mapping đúng kiểu dữ liệu (`keyword`, `integer`, `float`, `date`, `text`) cho từng trường hợp đồng.
+   - `nginx-index-template.json` & `app-index-template.json`: `number_of_shards: 1`, `number_of_replicas: 0`, explicit mapping đúng kiểu dữ liệu (`keyword`, `integer`, `float`, `date`, `text`) cho từng trường hợp đồng; template `app` bật thêm `index.mapping.ignore_malformed: true` (phục vụ che PII kiểu số, Mục 4.4).
+   - **Thứ tự cài template (chống race mapping):** job một lần `es-init` trong `docker-compose.yml` `PUT /_index_template/*` ngay khi ES `healthy`; `fluent-bit` khai báo `depends_on: es-init: condition: service_completed_successfully` nên **tài liệu đầu tiên** được index đã có mapping tường minh, không còn phụ thuộc vào việc người vận hành chạy script tay kịp lúc hay không.
 3. **Kibana (`infra/efk/kibana/saved-objects.ndjson`):**
    - Cấp `mem_limit: 1536m` và `NODE_OPTIONS=--max-old-space-size=768` chống OOM khi khởi chạy và tải Lens.
-   - `scripts/init-efk.ps1` tự động nạp Index Templates lên ES và import `saved-objects.ndjson` (export chuẩn từ Kibana 8.17.2) gồm Data Views (`nginx-logs-*`, `app-logs-*`), Saved Searches và Dashboard Lens.
+   - `scripts/init-efk.ps1` kiểm tra Index Templates đã được `es-init` cài (báo lỗi rõ nếu thiếu) và import `saved-objects.ndjson` (export chuẩn từ Kibana 8.17.2) gồm Data Views (`nginx-logs-*`, `app-logs-*`), Saved Searches và Dashboard Lens.
 
 ### 5.2. Stack B — Grafana Loki (`Loki 3.4` + `Grafana Alloy` + `Grafana 11.6` + `alert-webhook`)
 
 1. **Grafana Alloy (`infra/loki/alloy/config.alloy`):**
-   - **Luồng 1 (Nginx & App JSON):** `local.file_match` → `loki.source.file` → `loki.process` gồm: `stage.replace` (4 mẫu PII Go RE2) → `stage.json` (trích xuất 6 nhãn thấp + `timestamp`) → `stage.timestamp` → `stage.labels` (gắn đúng **6 nhãn độ phân tán thấp**: `app`, `log_type`, `service`, `instance`, `level`, `status_class`) → `loki.write`.
+   - **Luồng 1 (Nginx & App JSON):** `local.file_match` → `loki.source.file` → `loki.process` gồm: `stage.json` (trích xuất 6 nhãn thấp + `timestamp`) → `stage.timestamp` → `stage.labels` (gắn đúng **6 nhãn độ phân tán thấp**: `app`, `log_type`, `service`, `instance`, `level`, `status_class`) → `stage.label_drop` (`filename`) → `stage.replace` (5 mẫu PII Go RE2, gồm mẫu số JSON trần) → `loki.write`.
    - **Luồng 2 (Multiline Traceback):** `local.file_match` → `loki.source.file` → `loki.process` gồm: `stage.multiline` (regex đầu dòng ở Mục 4.3, `max_wait_time = "2s"`) → `stage.regex` (trích `level`, `service`, `instance`) → `stage.replace` (4 mẫu PII Go RE2) → `stage.static_labels` (`app="app"`, `log_type="app_multiline"`, `status_class="na"`) → `stage.labels` → `loki.write`.
    - **Kiểm soát Cardinality (`NFR-05`):** Tổng số stream tối đa trên lý thuyết = `15` (nginx) + `5` (app_json) + `2` (app_multiline) = **22 stream** — loại trừ hoàn toàn nguy cơ bùng nổ nhãn.
 2. **Grafana Loki 3.4 (`infra/loki/loki-config.yaml`):**
    - `auth_enabled: false`, `schema_config` dùng `v13` + `store: tsdb` + `object_store: filesystem`.
-   - `limits_config`: `ingestion_rate_mb: 32`, `ingestion_burst_size_mb: 64`, `per_stream_rate_limit: 16MB`, `reject_old_samples: true`, `reject_old_samples_max_age: 168h` (đủ rộng cho benchmark 20.000 log `D08` không bị `429`).
-   - Sử dụng endpoint `POST http://127.0.0.1:3100/flush` (kết hợp dừng gọn container nếu cần) trong kịch bản benchmark `D08` để đẩy toàn bộ chunk từ RAM ingester xuống đĩa trước khi đo dung lượng `loki-data`.
+   - `limits_config`: `ingestion_rate_mb: 32`, `ingestion_burst_size_mb: 64`, `per_stream_rate_limit: 16MB`, `reject_old_samples: true`, `reject_old_samples_max_age: 168h` (đủ rộng cho benchmark 20.000 log `D08` không bị `429`), `discover_service_name: []` (tắt label `service_name` mà Loki 3 tự gắn, giữ đúng 6 label theo `NFR-05`).
+   - Sử dụng endpoint `POST http://127.0.0.1:3100/flush` trong kịch bản benchmark `D08` để đẩy toàn bộ chunk từ RAM ingester xuống đĩa, chờ hàng đợi flush rỗng và `chunks/` ổn định rồi mới đo dung lượng (không tính `wal/`).
 3. **Grafana 11.6 Provisioning (`infra/loki/grafana/provisioning/`):**
+   - **Phân quyền:** `GF_AUTH_ANONYMOUS_ENABLED=true` với `GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer` — mở dashboard không cần đăng nhập để demo, nhưng mọi thao tác ghi (sửa datasource, xóa alert rule, API provisioning) trả `403` và cần đăng nhập `admin/admin`; `verify-stack.ps1` gửi Basic Auth khi gọi API provisioning.
    - `datasources/loki.yaml` (`uid: loki-main`).
    - `dashboards/`: 02 Dashboard JSON nạp tự động:
      1. **Nginx Traffic & Error Overview** (`2xx`/`4xx`/`5xx`, phân bố 3 container Nginx, Top error URIs, slow requests).
@@ -266,6 +271,8 @@ devops-centralized-logging/
     ├── traffic_generator.py
     ├── validate_contracts.py
     ├── verify-stack.ps1
-    ├── run-benchmark.ps1
+    ├── run-benchmark.ps1     # điều phối D08 (reset → up → init-efk → bench_measure → bench_report)
+    ├── bench_measure.py      # đo 1 profile: idle, time-to-queryable, dung lượng sau flush, Q1–Q4 cold/warm
+    ├── bench_report.py       # sinh d08-results.json, CSV, benchmark-summary.md, biểu đồ PNG
     └── reset-env.ps1
 ```

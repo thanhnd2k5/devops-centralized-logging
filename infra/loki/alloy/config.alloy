@@ -13,27 +13,10 @@ loki.source.file "json_logs" {
 }
 
 loki.process "json_pipeline" {
-  // Go RE2 in-flight PII masking before JSON parsing (preserves JSON syntax)
-  stage.replace {
-    expression = "Bearer\\s+(?P<pii>[A-Za-z0-9\\-._~+/]+=*)"
-    replace    = "[REDACTED_TOKEN]"
-  }
-
-  stage.replace {
-    expression = "(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
-    replace    = "[REDACTED_EMAIL]"
-  }
-
-  stage.replace {
-    expression = "(?:\\b)(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:\\b)"
-    replace    = "[REDACTED_CARD]"
-  }
-
-  stage.replace {
-    expression = "(?:\\b)(?P<pii>0[35789]\\d{8})(?:\\b)"
-    replace    = "[REDACTED_PHONE]"
-  }
-
+  // Order matters: parse JSON & attach labels FIRST, mask PII on the line AFTER.
+  // Labels/timestamp come only from fixed low-cardinality fields (never PII), and a
+  // masking stage can therefore never strip a line of its labels (a label-less stream
+  // is rejected by Loki -> silent loss). Same order as Fluent Bit: parse -> Lua mask.
   stage.json {
     expressions = {
       timestamp    = "timestamp",
@@ -65,6 +48,51 @@ loki.process "json_pipeline" {
 
   stage.label_drop {
     values = ["filename"]
+  }
+
+  // ---- Go RE2 in-flight PII masking on the raw JSON line ----
+  stage.replace {
+    expression = "Bearer\\s+(?P<pii>[A-Za-z0-9\\-._~+/]+=*)"
+    replace    = "[REDACTED_TOKEN]"
+  }
+
+  stage.replace {
+    expression = "(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+    replace    = "[REDACTED_EMAIL]"
+  }
+
+  // Bare JSON number that looks like a card, as an object value: {"amount": 4111111111111111}.
+  // Replace it with a QUOTED string so the stored line stays valid JSON for `| json`
+  // (the generic stage below would leave an unquoted token -> broken JSON).
+  // `[^\\]"` = a real closing key quote, not an escaped \" inside a string value, so
+  // text such as "card: 4111..." inside a message is left to the generic stage.
+  stage.replace {
+    expression = "(?:^|[^\\\\])\":\\s*(?P<pii>-?\\d{16}(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\s*[,}\\]]"
+    replace    = "\"[REDACTED_CARD]\""
+  }
+
+  // Card & phone use non-digit boundaries (same semantics as Lua %f[%d] / %f[%D]),
+  // not \b: \b misses numbers glued to letters/underscore or JSON escapes like \n0987...
+  // RE2 has no lookaround, so the boundary char is consumed; a 2nd pass catches
+  // values separated by a single character (e.g. "0987654321 0912345678").
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
+    replace    = "[REDACTED_PHONE]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
+    replace    = "[REDACTED_PHONE]"
   }
 
   forward_to = [loki.write.local_loki.receiver]
@@ -110,13 +138,27 @@ loki.process "multiline_pipeline" {
     replace    = "[REDACTED_EMAIL]"
   }
 
+  // Card & phone use non-digit boundaries (same semantics as Lua %f[%d] / %f[%D]),
+  // not \b: \b misses numbers glued to letters/underscore or JSON escapes like \n0987...
+  // RE2 has no lookaround, so the boundary char is consumed; a 2nd pass catches
+  // values separated by a single character (e.g. "0987654321 0912345678").
   stage.replace {
-    expression = "(?:\\b)(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:\\b)"
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
     replace    = "[REDACTED_CARD]"
   }
 
   stage.replace {
-    expression = "(?:\\b)(?P<pii>0[35789]\\d{8})(?:\\b)"
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
+    replace    = "[REDACTED_PHONE]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
     replace    = "[REDACTED_PHONE]"
   }
 

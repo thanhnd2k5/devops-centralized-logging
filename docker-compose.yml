@@ -136,6 +136,32 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  # One-shot job: installs ES index templates BEFORE fluent-bit starts, so the very first
+  # indexed document already gets the explicit mapping (no dynamic-mapping race).
+  # Reuses the elasticsearch image (already pulled, ships bash+curl) -> no extra image.
+  es-init:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.2
+    container_name: es-init
+    profiles: ["efk", "all"]
+    mem_limit: 64m
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        for t in nginx app; do
+          resp=$$(curl -sS -X PUT "http://elasticsearch:9200/_index_template/$${t}-logs-template" -H 'Content-Type: application/json' --data-binary "@/templates/$${t}-index-template.json")
+          echo "$${t}-logs-template: $${resp}"
+          echo "$${resp}" | grep -q '"acknowledged":true'
+        done
+    volumes:
+      - ./infra/efk/elasticsearch:/templates:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - logging-net
+    restart: "no"
+
   # fluent/fluent-bit:3.2 is distroless (no shell/curl); HTTP health (:2020/api/v1/health) is checked by init-efk.ps1 & verify-stack.ps1
   fluent-bit:
     image: fluent/fluent-bit:3.2
@@ -152,8 +178,8 @@ services:
       - shared-logs:/var/log/shared:ro
       - flb-state:/var/log/flb-storage
     depends_on:
-      elasticsearch:
-        condition: service_healthy
+      es-init:
+        condition: service_completed_successfully
       nginx-gateway:
         condition: service_healthy
     networks:
@@ -259,7 +285,8 @@ services:
       GF_SECURITY_ADMIN_USER: "admin"
       GF_SECURITY_ADMIN_PASSWORD: "admin"
       GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      # Anonymous = read-only (dashboards). Config, alerting & API calls need login admin/admin.
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
       GF_USERS_DEFAULT_THEME: "light"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
