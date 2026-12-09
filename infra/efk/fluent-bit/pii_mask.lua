@@ -20,6 +20,16 @@ local function mask_value(val)
     local vtype = type(val)
     if vtype == "string" then
         return mask_string(val)
+    elseif vtype == "number" then
+        -- Bare JSON number with a 16-digit integer part, e.g. {"amount": 4111111111111111}:
+        -- same rule as Alloy's quoted-replacement stage. The value becomes a string; the
+        -- app index template sets index.mapping.ignore_malformed so ES still indexes the doc
+        -- when that field is already mapped as long.
+        local a = math.abs(val)
+        if a >= 1e15 and a < 1e16 then
+            return "[REDACTED_CARD]", true
+        end
+        return val, false
     elseif vtype == "table" then
         local changed = false
         for k, v in pairs(val) do

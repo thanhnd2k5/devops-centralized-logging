@@ -88,6 +88,8 @@ Tài liệu này lưu lại **lý do kỹ thuật, phương án thay thế và �
 - **Quyết định:**
   1. Chạy Elasticsearch single-node (`discovery.type=single-node`, `xpack.security.enabled=false`, `ingest.geoip.downloader.enabled=false`, `ES_JAVA_OPTS=-Xms512m -Xmx512m`, `mem_limit: 1536m`), cấp `mem_limit: 1536m` (`NODE_OPTIONS=--max-old-space-size=768`) cho Kibana để tránh OOM khi khởi chạy và vẽ Lens, bind toàn bộ cổng host vào `127.0.0.1`.
   2. Không dựng live **Elasticsearch ILM Rollover** hay **Loki Compactor Retention** trong Docker Compose lab (vì phức tạp khi bootstrap alias và không quan sát được xóa thực tế theo chu kỳ ngày trong phiên lab ngắn), mà phân tích đầy đủ cơ chế **Hot–Warm–Cold–Delete (ES ILM)**, **Per-Level Retention (Loki Compactor)** và **TLS/RBAC/HA Cluster** trong mục **Production Hardening Checklist** của báo cáo.
+  3. Grafana cho phép truy cập ẩn danh nhưng chỉ với vai trò **`Viewer`** (xem dashboard khi demo); mọi thao tác cấu hình/alerting/API cần đăng nhập `admin/admin`. Mật khẩu mặc định và `auth_enabled: false` của Loki vẫn là **dev mode** — đưa vào Production Hardening cùng mục 2.
+  4. Index Template của ES được cài bởi job một lần `es-init` chạy **trước** `fluent-bit` (`depends_on: service_completed_successfully`) thay vì bởi script tay, loại bỏ khoảng hở để log đầu tiên bị dynamic mapping sai kiểu.
 
 ---
 
@@ -120,5 +122,6 @@ Tài liệu này lưu lại **lý do kỹ thuật, phương án thay thế và �
 - **Bối cảnh:** Áp dụng nguyên tắc phòng vệ chiều sâu (*Defense-in-Depth*): chặn rò rỉ dữ liệu nhạy cảm ngay trên đường ống log trước khi ghi xuống kho lưu trữ.
 - **Quyết định:** Áp dụng đồng bộ 4 quy tắc ẩn danh (`email`, `card_number`, `phone` VN, `Bearer token`) tại:
   - **Fluent Bit:** `infra/efk/fluent-bit/pii_mask.lua` dùng **Lua Patterns** chuẩn (`%d`, `%w`, `%f[%d]`, duyệt đệ quy toàn bộ bảng record gồm cả nested `context`).
-  - **Grafana Alloy:** `stage.replace` dùng **Go RE2** với named capture group `(?P<pii>...)` trên dòng thô trước `stage.json`.
+  - **Grafana Alloy:** `stage.replace` dùng **Go RE2** với named capture group `(?P<pii>...)` trên dòng thô, đặt **sau** `stage.json`/`stage.labels` (parse trước, che sau) để bước che không thể làm dòng mất nhãn; có thêm mẫu riêng cho số JSON trần 16 chữ số thay bằng chuỗi có nháy để giữ JSON hợp lệ.
+  - **Giá trị kiểu số:** cả hai engine đều coi số có phần nguyên 16 chữ số (ví dụ `"amount": 4111111111111111`) là số thẻ và thay bằng chuỗi `"[REDACTED_CARD]"`; phía ES bật `ignore_malformed` trên index `app-logs-*` để tài liệu không bị từ chối khi trường đó đã map là `long`.
 - **Đánh đổi:** Tốn thêm một lượng nhỏ CPU cho khớp mẫu trên pipeline, đổi lại bảo đảm `0` bản ghi chứa chuỗi PII gốc tồn tại trong Elasticsearch và Loki (`D06`).

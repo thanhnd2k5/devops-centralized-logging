@@ -88,7 +88,7 @@ docker compose --profile all up -d
 docker compose --profile efk up -d
 docker compose --profile loki up -d
 
-# 3. Khởi tạo Index Templates & Kibana Saved Objects cho Stack EFK
+# 3. Import Kibana Saved Objects cho Stack EFK (Index Templates đã được job es-init cài tự động trước khi fluent-bit chạy)
 powershell -ExecutionPolicy Bypass -File scripts/init-efk.ps1
 
 # 4. Bơm traffic hỗn hợp 2xx/4xx/5xx + PII + Multiline + Slow request

@@ -83,9 +83,11 @@ try {
     Write-Host '[verify-stack] Waiting up to 20s for EFK and Loki ingestion, then asserting D01-D04, D06, NFR-05...' -ForegroundColor Cyan
 
     $pyAssertScript = @'
-import http.client, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, http.client, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 batch_prefix = sys.argv[1]
+# Grafana anonymous role is Viewer (docker-compose.yml); datasource & provisioning APIs need admin.
+GF_AUTH = {"Authorization": "Basic " + base64.b64encode(b"admin:admin").decode("ascii")}
 evidence_dir = sys.argv[2] if len(sys.argv) > 2 else ""
 
 def http_json(url, method="GET", body=None, headers=None):
@@ -170,9 +172,9 @@ try:
         flb_status, flb_body = r.status, r.read().decode("utf-8").strip()
 except urllib.error.HTTPError as e:
     flb_status, flb_body = e.code, e.read().decode("utf-8", "replace").strip()
-_, gf_ds = http_json("http://127.0.0.1:3000/api/datasources")
-_, gf_dash = http_json("http://127.0.0.1:3000/api/search?type=dash-db")
-_, gf_rules = http_json("http://127.0.0.1:3000/api/v1/provisioning/alert-rules")
+_, gf_ds = http_json("http://127.0.0.1:3000/api/datasources", headers=GF_AUTH)
+_, gf_dash = http_json("http://127.0.0.1:3000/api/search?type=dash-db", headers=GF_AUTH)
+_, gf_rules = http_json("http://127.0.0.1:3000/api/v1/provisioning/alert-rules", headers=GF_AUTH)
 _, kbn_dv = http_json("http://127.0.0.1:5601/api/data_views", headers={"kbn-xsrf": "true"})
 _, wh_alerts = http_json("http://127.0.0.1:9099/alerts")
 flb_ok = flb_status == 200 and flb_body == "ok"
