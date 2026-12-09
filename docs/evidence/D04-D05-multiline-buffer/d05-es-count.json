@@ -1,0 +1,8 @@
+﻿{
+  "batch_id": "d05-outage-001",
+  "nginx_count": 200,
+  "app_count": 200,
+  "total_recovered": 400,
+  "expected": 400,
+  "recovery_sec": 22.41
+}

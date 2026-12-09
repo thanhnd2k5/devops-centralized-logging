@@ -1,0 +1,51 @@
+{
+  "index_patterns": ["nginx-logs-*"],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "1s"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "timestamp": { "type": "date" },
+        "app": { "type": "keyword" },
+        "log_type": { "type": "keyword" },
+        "service": { "type": "keyword" },
+        "instance": { "type": "keyword" },
+        "role": { "type": "keyword" },
+        "level": { "type": "keyword" },
+        "status": { "type": "integer" },
+        "status_class": { "type": "keyword" },
+        "method": { "type": "keyword" },
+        "uri": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 1024
+            }
+          }
+        },
+        "request_id": { "type": "keyword" },
+        "remote_addr": { "type": "keyword" },
+        "upstream_addr": { "type": "keyword" },
+        "request_time": { "type": "float" },
+        "upstream_response_time": { "type": "float" },
+        "body_bytes_sent": { "type": "integer" },
+        "http_user_agent": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 512
+            }
+          }
+        },
+        "batch_id": { "type": "keyword" }
+      }
+    }
+  }
+}

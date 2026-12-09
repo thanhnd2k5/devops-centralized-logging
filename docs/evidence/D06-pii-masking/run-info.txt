@@ -1,0 +1,7 @@
+Run Timestamp: 2026-12-09T12:17:02+07:00
+Profile: all
+Git Commit: 169d1aba96ebc18a278b4cb77c35bcdab7f4ef69
+Batch: d06-pii-01 (10 requests: POST /api/orders, GET /api/orders/unauthorized, GET /api/orders/crash)
+ES Raw PII Hits: {'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0}
+Loki Raw PII Hits: {'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0}
+Result: PASS

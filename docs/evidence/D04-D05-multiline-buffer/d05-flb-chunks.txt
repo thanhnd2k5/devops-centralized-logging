@@ -1,0 +1,19 @@
+﻿=== Disk Chunks on /var/log/flb-storage/chunks during ES Outage ===
+/flb/chunks/tail.0:
+total 148
+drwxr-xr-x    2 root     root          4096 Dec  9 05:31 .
+drwxr-xr-x    5 root     root          4096 Dec  9 05:30 ..
+-rw-------    1 root     root         69632 Dec  9 05:31 1-1796794272.824181787.flb
+-rw-------    1 root     root         36864 Dec  9 05:31 1-1796794273.803735952.flb
+-rw-------    1 root     root         36864 Dec  9 05:31 1-1796794274.804514315.flb
+
+/flb/chunks/tail.1:
+total 116
+drwxr-xr-x    2 root     root          4096 Dec  9 05:31 .
+drwxr-xr-x    5 root     root          4096 Dec  9 05:30 ..
+-rw-------    1 root     root         36864 Dec  9 05:31 1-1796794272.823740726.flb
+-rw-------    1 root     root         36864 Dec  9 05:31 1-1796794273.803376510.flb
+-rw-------    1 root     root         36864 Dec  9 05:31 1-1796794274.803903302.flb
+
+=== Fluent Bit /api/v1/storage ===
+{"storage_layer":{"chunks":{"total_chunks":4,"mem_chunks":0,"fs_chunks":4,"fs_chunks_up":4,"fs_chunks_down":0}},"input_chunks":{"tail.0":{"status":{"overlimit":false,"mem_size":"73.7K","mem_limit":"15.3M"},"chunks":{"total":2,"up":2,"down":0,"busy":1,"busy_size":"39.5K"}},"tail.1":{"status":{"overlimit":false,"mem_size":"57.1K","mem_limit":"7.6M"},"chunks":{"total":2,"up":2,"down":0,"busy":1,"busy_size":"30.6K"}},"tail.2":{"status":{"overlimit":false,"mem_size":"0b","mem_limit":"7.6M"},"chunks":{"total":0,"up":0,"down":0,"busy":0,"busy_size":"0b"}},"storage_backlog.3":{"status":{"overlimit":false,"mem_size":"0b","mem_limit":"0b"},"chunks":{"total":0,"up":0,"down":0,"busy":0,"busy_size":"0b"}}}}

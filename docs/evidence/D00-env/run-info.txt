@@ -1,0 +1,12 @@
+Run Timestamp: 2026-12-09T09:24:54+07:00
+Profile: N/A (Step 0 — Environment & Image Pull Verification)
+Base Git Commit: 169d1aba96ebc18a278b4cb77c35bcdab7f4ef69
+OS: Microsoft Windows 11 Pro 10.0.26300 (Build 26300)
+CPU: AMD Ryzen 5 6600H with Radeon Graphics (6 cores / 12 threads)
+Host Physical RAM: 23.19 GiB
+Docker Engine: Docker version 29.8.2, build 7fc2dff
+Docker Compose: Docker Compose version v5.5.1
+Docker Desktop Backend: OS=Docker Desktop, Kernel=6.6.114.1-microsoft-standard-WSL2, NCPU=12, MemTotal=12112195584 bytes (~11.28 GiB)
+Python Host Launcher: py -> Python 3.14.7 (also Python 3.12 installed; bare `python` hits Windows Store alias unless PATH/alias adjusted)
+Command: docker pull <8 baseline images from docs/02-ARCHITECTURE_AND_DESIGN.md>
+Result: PASS (8/8 images pulled and verified locally)

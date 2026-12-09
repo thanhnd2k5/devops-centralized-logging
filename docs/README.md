@@ -23,13 +23,13 @@ Thư mục `docs/` là **nguồn sự thật duy nhất về mặt kỹ thuật 
 | # | Tài liệu | Nội dung chính | Trạng thái |
 |---|---|---|---|
 | 01 | [01-PROBLEM_AND_SCOPE.md](01-PROBLEM_AND_SCOPE.md) | Phân tích bài toán log phân tán, phạm vi In/Out-of-scope, `FR-01`–`FR-11` & `NFR-01`–`NFR-07` | Baseline v3.0 |
-| 02 | [02-ARCHITECTURE_AND_DESIGN.md](02-ARCHITECTURE_AND_DESIGN.md) | Kiến trúc 2 tầng (3 Nginx + `order-service`) & 2 Stack Logging (`efk`, `loki`, `all` — 11 container), port/volume/RAM, PII Masking (Lua & RE2), Multiline & Alerting | Baseline v3.0 (xác minh image digest ở Bước 0) |
+| 02 | [02-ARCHITECTURE_AND_DESIGN.md](02-ARCHITECTURE_AND_DESIGN.md) | Kiến trúc 2 tầng (3 Nginx + `order-service`) & 2 Stack Logging (`efk`, `loki`, `all` — 11 container), port/volume/RAM, PII Masking (Lua & RE2), Multiline & Alerting | Đã triển khai & xác minh digest |
 | 03 | [03-DECISIONS.md](03-DECISIONS.md) | Nhật ký quyết định kiến trúc `ADR-001` → `ADR-010` và các đánh đổi kỹ thuật | Baseline v3.0 |
-| 04 | [04-DEMO_AND_BENCHMARK_PLAN.md](04-DEMO_AND_BENCHMARK_PLAN.md) | 9 kịch bản kiểm chứng `D01`–`D09` (gồm Benchmark 20.000 log EFK vs Loki `D08`) và kịch bản demo trực tiếp 6–7 phút | Baseline v3.0 (chưa chạy thực nghiệm) |
+| 04 | [04-DEMO_AND_BENCHMARK_PLAN.md](04-DEMO_AND_BENCHMARK_PLAN.md) | 9 kịch bản kiểm chứng `D01`–`D09` (gồm Benchmark 20.000 log EFK vs Loki `D08`) và kịch bản demo trực tiếp 6–7 phút | Đã chạy & lưu bằng chứng `D01`–`D09` |
 | 05 | [05-WBS_AND_SCHEDULE.md](05-WBS_AND_SCHEDULE.md) | Phân rã WBS L1/L2 cho 5 thành viên (`M1`–`M5`) theo lộ trình 4 tuần & Milestone Gates | Baseline v3.0 |
-| 06 | [contracts/README.md](contracts/README.md) | Hợp đồng máy đọc được (JSON Schema) cho Nginx Access Log & Application Log (`v1`) | Baseline v3.0 |
-| 07 | [evidence/README.md](evidence/README.md) | Quy chuẩn lưu bằng chứng thực nghiệm `D00`–`D09` | Sẵn sàng tiếp nhận dữ liệu |
-| 08 | [bao-cao/README.md](bao-cao/README.md) | Cấu trúc Báo cáo kỹ thuật 6 chương, dàn ý Slide 20–22 trang & tài liệu ôn tập phản biện `DEFENSE_QA.md` | Baseline v3.0 |
+| 06 | [contracts/README.md](contracts/README.md) | Hợp đồng máy đọc được (JSON Schema) cho Nginx Access Log & Application Log (`v1`) | Đã kiểm chứng (`validate_contracts.py`) |
+| 07 | [evidence/README.md](evidence/README.md) | Quy chuẩn lưu bằng chứng thực nghiệm `D00`–`D09` | Đã thu thập đầy đủ `D00`–`D09` |
+| 08 | [bao-cao/README.md](bao-cao/README.md) | Cấu trúc Báo cáo kỹ thuật 6 chương, dàn ý Slide 20–22 trang & tài liệu ôn tập phản biện `DEFENSE_QA.md` | Sẵn sàng biên soạn |
 
 ---
 
@@ -60,5 +60,5 @@ docs/bao-cao/* và slides/* (Trình bày kết quả, không tự tạo thông s
 
 - [x] Chốt phạm vi tinh gọn v3.0: 4 container workload (`3 Nginx` + `order-service`), 2 stack đối chứng (`EFK` + `Loki`) qua 3 Compose profiles (`efk`, `loki`, `all`).
 - [x] Chốt các điểm vá kỹ thuật trong đặc tả: Lua pattern & Go RE2 riêng cho PII Masking, flush chunk Loki & forcemerge ES trước khi đo đĩa ở `D08`, nâng `mem_limit` Kibana lên `1536m`, tắt ES GeoIP downloader, chuẩn hóa `$upstream_response_time` và quyền `shared-logs`.
-- [ ] Xác minh pull thành công toàn bộ Docker image tags ở Bước 0 triển khai và ghi digest vào `docs/evidence/D00-env/`.
-- [ ] Hoàn thiện gán danh sách thành viên vào Slot `M1`–`M5` và tạo nhánh phát triển trên Git.
+- [x] Xác minh pull thành công toàn bộ Docker image tags ở Bước 0 triển khai và ghi digest vào `docs/evidence/D00-env/`.
+- [ ] Hoàn thiện gán danh sách thành viên vào Slot `M1`–`M5` và tạo nhánh phát triển trên Git (nếu chia nhóm nhiều máy).

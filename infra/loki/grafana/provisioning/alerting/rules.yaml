@@ -1,0 +1,97 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: nginx-error-alerts
+    folder: Centralized Logging
+    interval: 10s
+    rules:
+      - uid: nginx_high_5xx_spike
+        title: NginxHigh5xxSpike
+        condition: C
+        for: 20s
+        noDataState: OK
+        execErrState: Error
+        dashboardUid: nginx-traffic-overview
+        panelId: 4
+        annotations:
+          summary: "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+          description: "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute."
+        labels:
+          severity: critical
+          service: nginx-gateway
+        data:
+          - refId: A
+            queryType: range
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: loki-main
+            model:
+              datasource:
+                type: loki
+                uid: loki-main
+              editorMode: code
+              expr: 'sum(count_over_time({app="nginx", log_type="nginx_access", instance="nginx-gateway-1", status_class="5xx"}[1m]))'
+              intervalMs: 1000
+              maxDataPoints: 43200
+              queryType: range
+              refId: A
+          - refId: B
+            queryType: ""
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: "__expr__"
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            queryType: ""
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 10
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: "__expr__"
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold

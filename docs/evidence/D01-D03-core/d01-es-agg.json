@@ -1,0 +1,42 @@
+{
+  "took": 3,
+  "timed_out": false,
+  "_shards": {
+    "total": 2,
+    "successful": 2,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 320,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "by_instance": {
+      "doc_count_error_upper_bound": 0,
+      "sum_other_doc_count": 0,
+      "buckets": [
+        {
+          "key": "nginx-gateway-1",
+          "doc_count": 150
+        },
+        {
+          "key": "order-service-1",
+          "doc_count": 105
+        },
+        {
+          "key": "nginx-web-1",
+          "doc_count": 35
+        },
+        {
+          "key": "nginx-web-2",
+          "doc_count": 30
+        }
+      ]
+    }
+  }
+}

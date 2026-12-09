@@ -1,0 +1,152 @@
+{
+  "uid": "nginx-traffic-overview",
+  "title": "Nginx Traffic & Error Overview",
+  "tags": ["nginx", "loki", "centralized-logging"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Gateway Requests",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"nginx\", instance=\"nginx-gateway-1\"}[$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "2xx Success (Gateway)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "green" } } },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"nginx\", instance=\"nginx-gateway-1\", status_class=\"2xx\"}[$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "4xx Client Errors (Gateway)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "orange" } } },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"nginx\", instance=\"nginx-gateway-1\", status_class=\"4xx\"}[$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "5xx Server Errors (Gateway)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "red" } } },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({app=\"nginx\", instance=\"nginx-gateway-1\", status_class=\"5xx\"}[$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": { "colorMode": "value", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP Status Class Over Time (Gateway)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 14, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status_class) (count_over_time({app=\"nginx\", instance=\"nginx-gateway-1\"}[$__interval]))",
+          "legendFormat": "{{status_class}}",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "Log Volume by Nginx Container Instance",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 10, "x": 14, "y": 4 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (instance) (count_over_time({app=\"nginx\"}[$__range]))",
+          "legendFormat": "{{instance}}",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Top Error URIs (4xx & 5xx)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (uri, status) (count_over_time({app=\"nginx\", instance=\"nginx-gateway-1\", status_class=~\"4xx|5xx\"} | json [$__range])))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "logs",
+      "title": "Slow Requests (request_time >= 0.5s)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"nginx\", instance=\"nginx-gateway-1\"} | json | request_time >= 0.5",
+          "queryType": "range"
+        }
+      ],
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true }
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Recent 5xx Gateway Error Logs",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 20 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"nginx\", status_class=\"5xx\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true }
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 | v2.0 | Mở rộng 10 kịch bản `D01`–`D10` (3 stack ELK/EFK/Loki, ILM/Retention, benchmark 50k 2 chiều) |
 | **v3.0** | **Tinh gọn thành 9 kịch bản sắc nét (`D01`–`D09`):** tập trung vào 2 stack đối chứng **EFK vs Loki** trên 3 Nginx + `order-service`; giữ đủ Multiline (`D04`), Disk Buffering (`D05`), PII Masking (`D06`), Alerting `5xx` (`D07`), Benchmark 20.000 log kèm quy trình đồng bộ timestamp & flush đĩa (`D08`), Schema Contract Verification (`D09`); đồng bộ kịch bản live demo gọn **6–7 phút** |
 
-> **Trạng thái thực thi:** Các kịch bản `D01`–`D09` hiện đang ở trạng thái **chưa chạy** (baseline đặc tả v3.0). Tên dịch vụ, đường dẫn tệp và lệnh thực thi tuân theo [02-ARCHITECTURE_AND_DESIGN.md](02-ARCHITECTURE_AND_DESIGN.md), sẽ thực thi và lưu toàn bộ bằng chứng thật tại `docs/evidence/` sau pha triển khai.
+> **Trạng thái thực thi:** Đã hoàn tất triển khai và thực thi kiểm chứng đầy đủ `D01`–`D09` (kèm Benchmark 20.000 log `D08`), toàn bộ kết quả thật và ảnh chụp lưu tại `docs/evidence/`. Tên dịch vụ, đường dẫn tệp và lệnh thực thi tuân theo [02-ARCHITECTURE_AND_DESIGN.md](02-ARCHITECTURE_AND_DESIGN.md).
 
 ---
 

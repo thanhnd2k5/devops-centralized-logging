@@ -1,0 +1,346 @@
+{
+  "raw_source_app_json_lines": [
+    {
+      "timestamp": "2026-12-09T05:16:24.639Z",
+      "app": "app",
+      "log_type": "app_json",
+      "service": "order-service",
+      "instance": "order-service-1",
+      "level": "DEBUG",
+      "status_class": "na",
+      "request_id": "d06-pii-01",
+      "batch_id": "verify-20261209121619-pii",
+      "event": "ORDER_PAYLOAD_RECEIVED",
+      "duration_ms": 0.685,
+      "message": "Validating order payload email=nguyenvana.test@example.com phone=0987654321 card=4532-1111-2222-3333 auth=Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+      "context": {
+        "order_id": "ord-dea009a3",
+        "amount": 520000,
+        "customer": {
+          "email": "nguyenvana.test@example.com",
+          "phone": "0987654321"
+        },
+        "payment": {
+          "card_number": "4532-1111-2222-3333"
+        },
+        "auth_header": "Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123"
+      }
+    },
+    {
+      "timestamp": "2026-12-09T05:16:24.640Z",
+      "app": "app",
+      "log_type": "app_json",
+      "service": "order-service",
+      "instance": "order-service-1",
+      "level": "INFO",
+      "status_class": "na",
+      "request_id": "d06-pii-01",
+      "batch_id": "verify-20261209121619-pii",
+      "event": "ORDER_CREATED",
+      "duration_ms": 2.806,
+      "message": "Created order ord-dea009a3 for customer nguyenvana.test@example.com phone=0987654321",
+      "context": {
+        "order_id": "ord-dea009a3",
+        "amount": 520000,
+        "status": "created"
+      }
+    },
+    {
+      "timestamp": "2026-12-09T05:16:57.314Z",
+      "app": "app",
+      "log_type": "app_json",
+      "service": "order-service",
+      "instance": "order-service-1",
+      "level": "DEBUG",
+      "status_class": "na",
+      "request_id": "d06-pii-01",
+      "batch_id": "d06-pii-01",
+      "event": "ORDER_PAYLOAD_RECEIVED",
+      "duration_ms": 0.679,
+      "message": "Validating order payload email=nguyenvana.test@example.com phone=0987654321 card=4532-1111-2222-3333 auth=Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+      "context": {
+        "order_id": "ord-32cb82b1",
+        "amount": 520000,
+        "customer": {
+          "email": "nguyenvana.test@example.com",
+          "phone": "0987654321"
+        },
+        "payment": {
+          "card_number": "4532-1111-2222-3333"
+        },
+        "auth_header": "Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123"
+      }
+    },
+    {
+      "timestamp": "2026-12-09T05:16:57.314Z",
+      "app": "app",
+      "log_type": "app_json",
+      "service": "order-service",
+      "instance": "order-service-1",
+      "level": "INFO",
+      "status_class": "na",
+      "request_id": "d06-pii-01",
+      "batch_id": "d06-pii-01",
+      "event": "ORDER_CREATED",
+      "duration_ms": 2.773,
+      "message": "Created order ord-32cb82b1 for customer nguyenvana.test@example.com phone=0987654321",
+      "context": {
+        "order_id": "ord-32cb82b1",
+        "amount": 520000,
+        "status": "created"
+      }
+    },
+    {
+      "timestamp": "2026-12-09T05:16:57.325Z",
+      "app": "app",
+      "log_type": "app_json",
+      "service": "order-service",
+      "instance": "order-service-1",
+      "level": "DEBUG",
+      "status_class": "na",
+      "request_id": "d06-pii-02",
+      "batch_id": "d06-pii-01",
+      "event": "ORDER_PAYLOAD_RECEIVED",
+      "duration_ms": 0.654,
+      "message": "Validating order payload email=nguyenvana.test@example.com phone=0987654321 card=4532-1111-2222-3333 auth=Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+      "context": {
+        "order_id": "ord-0dbd3ae1",
+        "amount": 520000,
+        "customer": {
+          "email": "nguyenvana.test@example.com",
+          "phone": "0987654321"
+        },
+        "payment": {
+          "card_number": "4532-1111-2222-3333"
+        },
+        "auth_header": "Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123"
+      }
+    },
+    {
+      "timestamp": "2026-12-09T05:16:57.325Z",
+      "app": "app",
+      "log_type": "app_json",
+      "service": "order-service",
+      "instance": "order-service-1",
+      "level": "INFO",
+      "status_class": "na",
+      "request_id": "d06-pii-02",
+      "batch_id": "d06-pii-01",
+      "event": "ORDER_CREATED",
+      "duration_ms": 2.635,
+      "message": "Created order ord-0dbd3ae1 for customer nguyenvana.test@example.com phone=0987654321",
+      "context": {
+        "order_id": "ord-0dbd3ae1",
+        "amount": 520000,
+        "status": "created"
+      }
+    }
+  ],
+  "raw_source_multiline_sample": "2026-12-09 05:16:57,386 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d06-pii-08] [batch_id=d06-pii-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333\nTraceback (most recent call last):\n  File \"/app/server.py\", line 130, in handle_crash\n    charge_remote_gateway(card_number, amount)\n  File \"/app/server.py\", line 124, in charge_remote_gateway\n    raise TimeoutError(\"Bank gateway did not respond within 3000ms\")\nTimeoutError: Bank gateway did not respond within 3000ms\n2026-12-09 05:16:57,396 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d06-pii-09] [batch_id=d06-pii-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333\n",
+  "es_raw_pii_hits": {
+    "nguyenvana.test@example.com": 0,
+    "0987654321": 0,
+    "4532-1111-2222-3333": 0,
+    "secretDemoToken123": 0
+  },
+  "loki_raw_pii_hits": {
+    "nguyenvana.test@example.com": 0,
+    "0987654321": 0,
+    "4532-1111-2222-3333": 0,
+    "secretDemoToken123": 0
+  },
+  "es_redacted_samples": [
+    {
+      "@timestamp": "2026-12-09T05:16:57.314Z",
+      "level": "DEBUG",
+      "app": "app",
+      "status_class": "na",
+      "duration_ms": 0.679,
+      "request_id": "d06-pii-01",
+      "context": {
+        "order_id": "ord-32cb82b1",
+        "auth_header": "Bearer [REDACTED_TOKEN]",
+        "amount": 520000,
+        "customer": {
+          "email": "[REDACTED_EMAIL]",
+          "phone": "[REDACTED_PHONE]"
+        },
+        "payment": {
+          "card_number": "[REDACTED_CARD]"
+        }
+      },
+      "event": "ORDER_PAYLOAD_RECEIVED",
+      "timestamp": "2026-12-09T05:16:57.314Z",
+      "log_type": "app_json",
+      "message": "Validating order payload email=[REDACTED_EMAIL] phone=[REDACTED_PHONE] card=[REDACTED_CARD] auth=Bearer [REDACTED_TOKEN]",
+      "service": "order-service",
+      "batch_id": "d06-pii-01",
+      "instance": "order-service-1"
+    },
+    {
+      "@timestamp": "2026-12-09T05:16:57.314Z",
+      "level": "INFO",
+      "app": "app",
+      "status_class": "na",
+      "duration_ms": 2.773,
+      "request_id": "d06-pii-01",
+      "context": {
+        "order_id": "ord-32cb82b1",
+        "amount": 520000,
+        "status": "created"
+      },
+      "event": "ORDER_CREATED",
+      "timestamp": "2026-12-09T05:16:57.314Z",
+      "log_type": "app_json",
+      "message": "Created order ord-32cb82b1 for customer [REDACTED_EMAIL] phone=[REDACTED_PHONE]",
+      "service": "order-service",
+      "batch_id": "d06-pii-01",
+      "instance": "order-service-1"
+    },
+    {
+      "@timestamp": "2026-12-09T05:16:57.325Z",
+      "level": "DEBUG",
+      "app": "app",
+      "status_class": "na",
+      "duration_ms": 0.654,
+      "request_id": "d06-pii-02",
+      "context": {
+        "order_id": "ord-0dbd3ae1",
+        "auth_header": "Bearer [REDACTED_TOKEN]",
+        "amount": 520000,
+        "customer": {
+          "email": "[REDACTED_EMAIL]",
+          "phone": "[REDACTED_PHONE]"
+        },
+        "payment": {
+          "card_number": "[REDACTED_CARD]"
+        }
+      },
+      "event": "ORDER_PAYLOAD_RECEIVED",
+      "timestamp": "2026-12-09T05:16:57.325Z",
+      "log_type": "app_json",
+      "message": "Validating order payload email=[REDACTED_EMAIL] phone=[REDACTED_PHONE] card=[REDACTED_CARD] auth=Bearer [REDACTED_TOKEN]",
+      "service": "order-service",
+      "batch_id": "d06-pii-01",
+      "instance": "order-service-1"
+    },
+    {
+      "@timestamp": "2026-12-09T05:16:57.325Z",
+      "level": "INFO",
+      "app": "app",
+      "status_class": "na",
+      "duration_ms": 2.635,
+      "request_id": "d06-pii-02",
+      "context": {
+        "order_id": "ord-0dbd3ae1",
+        "amount": 520000,
+        "status": "created"
+      },
+      "event": "ORDER_CREATED",
+      "timestamp": "2026-12-09T05:16:57.325Z",
+      "log_type": "app_json",
+      "message": "Created order ord-0dbd3ae1 for customer [REDACTED_EMAIL] phone=[REDACTED_PHONE]",
+      "service": "order-service",
+      "batch_id": "d06-pii-01",
+      "instance": "order-service-1"
+    }
+  ],
+  "loki_redacted_samples": [
+    {
+      "stream": {
+        "app": "app",
+        "detected_level": "WARN",
+        "instance": "order-service-1",
+        "level": "WARN",
+        "log_type": "app_json",
+        "service": "order-service",
+        "service_name": "order-service",
+        "status_class": "na"
+      },
+      "values": [
+        [
+          "1796793417374000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.374Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"WARN\",\"status_class\":\"na\",\"request_id\":\"d06-pii-07\",\"batch_id\":\"d06-pii-01\",\"event\":\"UNAUTHORIZED_ACCESS\",\"duration_ms\":1.011,\"message\":\"Rejected unauthorized order access with token Bearer [REDACTED_TOKEN]\",\"context\":{\"endpoint\":\"/api/orders/unauthorized\",\"auth_header\":\"Bearer [REDACTED_TOKEN]\",\"reason\":\"invalid_signature\"}}"
+        ],
+        [
+          "1796793417363000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.363Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"WARN\",\"status_class\":\"na\",\"request_id\":\"d06-pii-06\",\"batch_id\":\"d06-pii-01\",\"event\":\"UNAUTHORIZED_ACCESS\",\"duration_ms\":1.012,\"message\":\"Rejected unauthorized order access with token Bearer [REDACTED_TOKEN]\",\"context\":{\"endpoint\":\"/api/orders/unauthorized\",\"auth_header\":\"Bearer [REDACTED_TOKEN]\",\"reason\":\"invalid_signature\"}}"
+        ],
+        [
+          "1796793417352000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.352Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"WARN\",\"status_class\":\"na\",\"request_id\":\"d06-pii-05\",\"batch_id\":\"d06-pii-01\",\"event\":\"UNAUTHORIZED_ACCESS\",\"duration_ms\":1.011,\"message\":\"Rejected unauthorized order access with token Bearer [REDACTED_TOKEN]\",\"context\":{\"endpoint\":\"/api/orders/unauthorized\",\"auth_header\":\"Bearer [REDACTED_TOKEN]\",\"reason\":\"invalid_signature\"}}"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "app": "app",
+        "detected_level": "INFO",
+        "instance": "order-service-1",
+        "level": "INFO",
+        "log_type": "app_json",
+        "service": "order-service",
+        "service_name": "order-service",
+        "status_class": "na"
+      },
+      "values": [
+        [
+          "1796793417343000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.343Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"INFO\",\"status_class\":\"na\",\"request_id\":\"d06-pii-04\",\"batch_id\":\"d06-pii-01\",\"event\":\"ORDER_CREATED\",\"duration_ms\":2.703,\"message\":\"Created order ord-36c0d100 for customer [REDACTED_EMAIL] phone=[REDACTED_PHONE]\",\"context\":{\"order_id\":\"ord-36c0d100\",\"amount\":520000,\"status\":\"created\"}}"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "app": "app",
+        "detected_level": "ERROR",
+        "instance": "order-service-1",
+        "level": "ERROR",
+        "log_type": "app_multiline",
+        "service": "order-service",
+        "service_name": "order-service",
+        "status_class": "na"
+      },
+      "values": [
+        [
+          "1796793417404000000",
+          "2026-12-09 05:16:57,404 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d06-pii-10] [batch_id=d06-pii-01] PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\nTraceback (most recent call last):\n  File \"/app/server.py\", line 130, in handle_crash\n    charge_remote_gateway(card_number, amount)\n  File \"/app/server.py\", line 124, in charge_remote_gateway\n    raise TimeoutError(\"Bank gateway did not respond within 3000ms\")\nTimeoutError: Bank gateway did not respond within 3000ms"
+        ],
+        [
+          "1796793417396000000",
+          "2026-12-09 05:16:57,396 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d06-pii-09] [batch_id=d06-pii-01] PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\nTraceback (most recent call last):\n  File \"/app/server.py\", line 130, in handle_crash\n    charge_remote_gateway(card_number, amount)\n  File \"/app/server.py\", line 124, in charge_remote_gateway\n    raise TimeoutError(\"Bank gateway did not respond within 3000ms\")\nTimeoutError: Bank gateway did not respond within 3000ms"
+        ],
+        [
+          "1796793417386000000",
+          "2026-12-09 05:16:57,386 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d06-pii-08] [batch_id=d06-pii-01] PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\nTraceback (most recent call last):\n  File \"/app/server.py\", line 130, in handle_crash\n    charge_remote_gateway(card_number, amount)\n  File \"/app/server.py\", line 124, in charge_remote_gateway\n    raise TimeoutError(\"Bank gateway did not respond within 3000ms\")\nTimeoutError: Bank gateway did not respond within 3000ms"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "app": "app",
+        "detected_level": "ERROR",
+        "instance": "order-service-1",
+        "level": "ERROR",
+        "log_type": "app_json",
+        "service": "order-service",
+        "service_name": "order-service",
+        "status_class": "na"
+      },
+      "values": [
+        [
+          "1796793417404000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.404Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"ERROR\",\"status_class\":\"na\",\"request_id\":\"d06-pii-10\",\"batch_id\":\"d06-pii-01\",\"event\":\"PAYMENT_CRASH\",\"duration_ms\":3.479,\"message\":\"PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\",\"context\":{\"endpoint\":\"/api/orders/crash\",\"exception\":\"TimeoutError\",\"card_number\":\"[REDACTED_CARD]\"}}"
+        ],
+        [
+          "1796793417396000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.396Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"ERROR\",\"status_class\":\"na\",\"request_id\":\"d06-pii-09\",\"batch_id\":\"d06-pii-01\",\"event\":\"PAYMENT_CRASH\",\"duration_ms\":3.5,\"message\":\"PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\",\"context\":{\"endpoint\":\"/api/orders/crash\",\"exception\":\"TimeoutError\",\"card_number\":\"[REDACTED_CARD]\"}}"
+        ],
+        [
+          "1796793417386000000",
+          "{\"timestamp\":\"2026-12-09T05:16:57.386Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"ERROR\",\"status_class\":\"na\",\"request_id\":\"d06-pii-08\",\"batch_id\":\"d06-pii-01\",\"event\":\"PAYMENT_CRASH\",\"duration_ms\":3.603,\"message\":\"PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\",\"context\":{\"endpoint\":\"/api/orders/crash\",\"exception\":\"TimeoutError\",\"card_number\":\"[REDACTED_CARD]\"}}"
+        ]
+      ]
+    }
+  ]
+}

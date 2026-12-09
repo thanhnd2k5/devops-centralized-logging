@@ -1,0 +1,103 @@
+[CmdletBinding()]
+param(
+    [string]$EsUrl = 'http://127.0.0.1:9200',
+    [string]$KibanaUrl = 'http://127.0.0.1:5601',
+    [string]$FluentBitUrl = 'http://127.0.0.1:2020',
+    [int]$TimeoutSeconds = 120
+)
+
+$ErrorActionPreference = 'Stop'
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+
+function Wait-HttpOk {
+    param(
+        [string]$Name,
+        [string]$Url,
+        [scriptblock]$Predicate,
+        [int]$MaxSeconds = 120
+    )
+    $deadline = (Get-Date).AddSeconds($MaxSeconds)
+    while ((Get-Date) -lt $deadline) {
+        try {
+            $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 5
+            if (& $Predicate $resp) {
+                Write-Host "[init-efk] $Name ready ($Url)" -ForegroundColor Green
+                return
+            }
+        }
+        catch {
+            Start-Sleep -Seconds 2
+            continue
+        }
+        Start-Sleep -Seconds 2
+    }
+    throw "Timed out waiting for $Name at $Url after ${MaxSeconds}s"
+}
+
+Wait-HttpOk -Name 'Elasticsearch' -Url "$EsUrl/_cluster/health" -MaxSeconds $TimeoutSeconds -Predicate {
+    param($r)
+    $j = $r.Content | ConvertFrom-Json
+    return ($j.status -eq 'green' -or $j.status -eq 'yellow')
+}
+
+Wait-HttpOk -Name 'Fluent Bit' -Url "$FluentBitUrl/api/v1/health" -MaxSeconds 30 -Predicate {
+    param($r)
+    return ($r.StatusCode -eq 200)
+}
+
+$templates = @(
+    @{ Name = 'nginx-logs-template'; File = Join-Path $RepoRoot 'infra\efk\elasticsearch\nginx-index-template.json' },
+    @{ Name = 'app-logs-template';   File = Join-Path $RepoRoot 'infra\efk\elasticsearch\app-index-template.json' }
+)
+
+foreach ($tpl in $templates) {
+    $body = Get-Content -Path $tpl.File -Raw -Encoding UTF8
+    $uri = "$EsUrl/_index_template/$($tpl.Name)"
+    $res = Invoke-RestMethod -Method Put -Uri $uri -ContentType 'application/json; charset=utf-8' -Body $body
+    if (-not $res.acknowledged) {
+        throw "Elasticsearch did not acknowledge template $($tpl.Name)"
+    }
+    Write-Host "[init-efk] Installed ES index template: $($tpl.Name)" -ForegroundColor Cyan
+}
+
+$savedObjectsFile = Join-Path $RepoRoot 'infra\efk\kibana\saved-objects.ndjson'
+if (Test-Path $savedObjectsFile) {
+    Wait-HttpOk -Name 'Kibana' -Url "$KibanaUrl/api/status" -MaxSeconds $TimeoutSeconds -Predicate {
+        param($r)
+        $j = $r.Content | ConvertFrom-Json
+        return ($j.status.overall.level -eq 'available')
+    }
+
+    Add-Type -AssemblyName System.Net.Http
+    $httpClient = New-Object System.Net.Http.HttpClient
+    try {
+        $httpClient.DefaultRequestHeaders.Add('kbn-xsrf', 'true')
+        $multipart = New-Object System.Net.Http.MultipartFormDataContent
+        $bytes = [System.IO.File]::ReadAllBytes($savedObjectsFile)
+        $fileContent = New-Object System.Net.Http.ByteArrayContent(, $bytes)
+        $fileContent.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse('application/x-ndjson')
+        $multipart.Add($fileContent, 'file', 'saved-objects.ndjson')
+
+        $importResp = $httpClient.PostAsync("$KibanaUrl/api/saved_objects/_import?overwrite=true", $multipart).GetAwaiter().GetResult()
+        $importBody = $importResp.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+        if (-not $importResp.IsSuccessStatusCode) {
+            throw "Kibana saved_objects import failed ($($importResp.StatusCode)): $importBody"
+        }
+        $importJson = $importBody | ConvertFrom-Json
+        if (-not $importJson.success) {
+            throw "Kibana saved_objects import reported failure: $importBody"
+        }
+        Write-Host "[init-efk] Imported Kibana saved objects (count=$($importJson.successCount))" -ForegroundColor Green
+
+        $defaultBody = '{"data_view_id":"nginx-logs-dv","force":true}'
+        $defaultHeaders = @{ 'kbn-xsrf' = 'true' }
+        Invoke-RestMethod -Method Post -Uri "$KibanaUrl/api/data_views/default" -Headers $defaultHeaders -ContentType 'application/json' -Body $defaultBody | Out-Null
+        Write-Host '[init-efk] Default Kibana Data View set to nginx-logs-dv' -ForegroundColor Green
+    }
+    finally {
+        $httpClient.Dispose()
+    }
+}
+else {
+    Write-Host '[init-efk] No infra/efk/kibana/saved-objects.ndjson found yet; skipped Kibana import.' -ForegroundColor Yellow
+}

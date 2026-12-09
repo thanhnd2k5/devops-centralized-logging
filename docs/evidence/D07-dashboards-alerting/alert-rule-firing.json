@@ -1,0 +1,44 @@
+{
+  "state": "firing",
+  "name": "NginxHigh5xxSpike",
+  "query": "sum(count_over_time({app=\"nginx\", log_type=\"nginx_access\", instance=\"nginx-gateway-1\", status_class=\"5xx\"}[1m]))",
+  "duration": 20,
+  "annotations": {
+    "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+    "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+  },
+  "activeAt": "2026-12-09T05:18:30Z",
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "NginxHigh5xxSpike",
+        "grafana_folder": "Centralized Logging",
+        "service": "nginx-gateway",
+        "severity": "critical"
+      },
+      "annotations": {
+        "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+        "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+      },
+      "state": "Alerting",
+      "activeAt": "2026-12-09T05:18:30Z",
+      "value": "1e+00"
+    }
+  ],
+  "totals": {
+    "alerting": 1
+  },
+  "totalsFiltered": {
+    "alerting": 1
+  },
+  "uid": "nginx_high_5xx_spike",
+  "folderUid": "fg6q2j08wuwhsc",
+  "labels": {
+    "service": "nginx-gateway",
+    "severity": "critical"
+  },
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-09T05:18:30Z",
+  "evaluationTime": 0.024357357
+}

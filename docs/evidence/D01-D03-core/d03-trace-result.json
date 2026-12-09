@@ -1,0 +1,264 @@
+{
+  "es_trace_hits": [
+    {
+      "_index": "nginx-logs-2026.12.09",
+      "_id": "oLY7WaIBqfSwELWlM5ne",
+      "_score": null,
+      "_source": {
+        "@timestamp": "2026-12-09T05:16:21.000Z",
+        "timestamp": "2026-12-09T05:16:21+00:00",
+        "app": "nginx",
+        "log_type": "nginx_access",
+        "service": "nginx-gateway",
+        "instance": "nginx-gateway-1",
+        "role": "gateway",
+        "level": "ERROR",
+        "status": 500,
+        "status_class": "5xx",
+        "method": "GET",
+        "uri": "/api/orders/critical",
+        "request_id": "demo-trace-crit-01",
+        "remote_addr": "172.29.0.1",
+        "upstream_addr": "172.29.0.3:8001",
+        "request_time": 0.002,
+        "upstream_response_time": 0.002,
+        "body_bytes_sent": 67,
+        "http_user_agent": "centralized-logging-traffic-gen/1.0",
+        "batch_id": "verify-20261209121619-d03"
+      },
+      "sort": [
+        1796793381000
+      ]
+    },
+    {
+      "_index": "app-logs-2026.12.09",
+      "_id": "mrY7WaIBqfSwELWlM5ne",
+      "_score": null,
+      "_source": {
+        "@timestamp": "2026-12-09T05:16:21.578Z",
+        "timestamp": "2026-12-09T05:16:21.578Z",
+        "app": "app",
+        "log_type": "app_json",
+        "service": "order-service",
+        "instance": "order-service-1",
+        "level": "CRITICAL",
+        "status_class": "na",
+        "request_id": "demo-trace-crit-01",
+        "batch_id": "verify-20261209121619-d03",
+        "event": "DB_CONNECTION_LOST",
+        "duration_ms": 4.51,
+        "message": "Critical database failure: DB_CONNECTION_LOST while querying orders",
+        "context": {
+          "endpoint": "/api/orders/critical",
+          "error_code": "DB_CONNECTION_LOST",
+          "pool": "orders_primary"
+        }
+      },
+      "sort": [
+        1796793381578
+      ]
+    },
+    {
+      "_index": "nginx-logs-2026.12.09",
+      "_id": "E7Y7WaIBqfSwELWltJy_",
+      "_score": null,
+      "_source": {
+        "@timestamp": "2026-12-09T05:16:54.000Z",
+        "timestamp": "2026-12-09T05:16:54+00:00",
+        "app": "nginx",
+        "log_type": "nginx_access",
+        "service": "nginx-gateway",
+        "instance": "nginx-gateway-1",
+        "role": "gateway",
+        "level": "ERROR",
+        "status": 500,
+        "status_class": "5xx",
+        "method": "GET",
+        "uri": "/api/orders/critical",
+        "request_id": "demo-trace-crit-01",
+        "remote_addr": "172.29.0.1",
+        "upstream_addr": "172.29.0.3:8001",
+        "request_time": 0.002,
+        "upstream_response_time": 0.002,
+        "body_bytes_sent": 67,
+        "http_user_agent": "centralized-logging-traffic-gen/1.0",
+        "batch_id": "d03-trace"
+      },
+      "sort": [
+        1796793414000
+      ]
+    },
+    {
+      "_index": "app-logs-2026.12.09",
+      "_id": "DbY7WaIBqfSwELWltJy_",
+      "_score": null,
+      "_source": {
+        "@timestamp": "2026-12-09T05:16:54.332Z",
+        "timestamp": "2026-12-09T05:16:54.332Z",
+        "app": "app",
+        "log_type": "app_json",
+        "service": "order-service",
+        "instance": "order-service-1",
+        "level": "CRITICAL",
+        "status_class": "na",
+        "request_id": "demo-trace-crit-01",
+        "batch_id": "d03-trace",
+        "event": "DB_CONNECTION_LOST",
+        "duration_ms": 4.511,
+        "message": "Critical database failure: DB_CONNECTION_LOST while querying orders",
+        "context": {
+          "endpoint": "/api/orders/critical",
+          "error_code": "DB_CONNECTION_LOST",
+          "pool": "orders_primary"
+        }
+      },
+      "sort": [
+        1796793414332
+      ]
+    }
+  ],
+  "loki_trace_streams": [
+    {
+      "stream": {
+        "app": "nginx",
+        "app_extracted": "nginx",
+        "batch_id": "verify-20261209121619-d03",
+        "body_bytes_sent": "67",
+        "detected_level": "ERROR",
+        "http_user_agent": "centralized-logging-traffic-gen/1.0",
+        "instance": "nginx-gateway-1",
+        "instance_extracted": "nginx-gateway-1",
+        "level": "ERROR",
+        "level_extracted": "ERROR",
+        "log_type": "nginx_access",
+        "log_type_extracted": "nginx_access",
+        "method": "GET",
+        "remote_addr": "172.29.0.1",
+        "request_id": "demo-trace-crit-01",
+        "request_time": "0.002",
+        "role": "gateway",
+        "service": "nginx-gateway",
+        "service_extracted": "nginx-gateway",
+        "service_name": "nginx-gateway",
+        "status": "500",
+        "status_class": "5xx",
+        "status_class_extracted": "5xx",
+        "timestamp": "2026-12-09T05:16:21+00:00",
+        "upstream_addr": "172.29.0.3:8001",
+        "upstream_response_time": "0.002",
+        "uri": "/api/orders/critical"
+      },
+      "values": [
+        [
+          "1796793381000000000",
+          "{\"timestamp\":\"2026-12-09T05:16:21+00:00\",\"app\":\"nginx\",\"log_type\":\"nginx_access\",\"service\":\"nginx-gateway\",\"instance\":\"nginx-gateway-1\",\"role\":\"gateway\",\"level\":\"ERROR\",\"status\":500,\"status_class\":\"5xx\",\"method\":\"GET\",\"uri\":\"/api/orders/critical\",\"request_id\":\"demo-trace-crit-01\",\"remote_addr\":\"172.29.0.1\",\"upstream_addr\":\"172.29.0.3:8001\",\"request_time\":0.002,\"upstream_response_time\":0.002,\"body_bytes_sent\":67,\"http_user_agent\":\"centralized-logging-traffic-gen/1.0\",\"batch_id\":\"verify-20261209121619-d03\"}"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "app": "nginx",
+        "app_extracted": "nginx",
+        "batch_id": "d03-trace",
+        "body_bytes_sent": "67",
+        "detected_level": "ERROR",
+        "http_user_agent": "centralized-logging-traffic-gen/1.0",
+        "instance": "nginx-gateway-1",
+        "instance_extracted": "nginx-gateway-1",
+        "level": "ERROR",
+        "level_extracted": "ERROR",
+        "log_type": "nginx_access",
+        "log_type_extracted": "nginx_access",
+        "method": "GET",
+        "remote_addr": "172.29.0.1",
+        "request_id": "demo-trace-crit-01",
+        "request_time": "0.002",
+        "role": "gateway",
+        "service": "nginx-gateway",
+        "service_extracted": "nginx-gateway",
+        "service_name": "nginx-gateway",
+        "status": "500",
+        "status_class": "5xx",
+        "status_class_extracted": "5xx",
+        "timestamp": "2026-12-09T05:16:54+00:00",
+        "upstream_addr": "172.29.0.3:8001",
+        "upstream_response_time": "0.002",
+        "uri": "/api/orders/critical"
+      },
+      "values": [
+        [
+          "1796793414000000000",
+          "{\"timestamp\":\"2026-12-09T05:16:54+00:00\",\"app\":\"nginx\",\"log_type\":\"nginx_access\",\"service\":\"nginx-gateway\",\"instance\":\"nginx-gateway-1\",\"role\":\"gateway\",\"level\":\"ERROR\",\"status\":500,\"status_class\":\"5xx\",\"method\":\"GET\",\"uri\":\"/api/orders/critical\",\"request_id\":\"demo-trace-crit-01\",\"remote_addr\":\"172.29.0.1\",\"upstream_addr\":\"172.29.0.3:8001\",\"request_time\":0.002,\"upstream_response_time\":0.002,\"body_bytes_sent\":67,\"http_user_agent\":\"centralized-logging-traffic-gen/1.0\",\"batch_id\":\"d03-trace\"}"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "app": "app",
+        "app_extracted": "app",
+        "batch_id": "verify-20261209121619-d03",
+        "context_endpoint": "/api/orders/critical",
+        "context_error_code": "DB_CONNECTION_LOST",
+        "context_pool": "orders_primary",
+        "detected_level": "CRITICAL",
+        "duration_ms": "4.51",
+        "event": "DB_CONNECTION_LOST",
+        "instance": "order-service-1",
+        "instance_extracted": "order-service-1",
+        "level": "CRITICAL",
+        "level_extracted": "CRITICAL",
+        "log_type": "app_json",
+        "log_type_extracted": "app_json",
+        "message": "Critical database failure: DB_CONNECTION_LOST while querying orders",
+        "request_id": "demo-trace-crit-01",
+        "service": "order-service",
+        "service_extracted": "order-service",
+        "service_name": "order-service",
+        "status_class": "na",
+        "status_class_extracted": "na",
+        "timestamp": "2026-12-09T05:16:21.578Z"
+      },
+      "values": [
+        [
+          "1796793381578000000",
+          "{\"timestamp\":\"2026-12-09T05:16:21.578Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"CRITICAL\",\"status_class\":\"na\",\"request_id\":\"demo-trace-crit-01\",\"batch_id\":\"verify-20261209121619-d03\",\"event\":\"DB_CONNECTION_LOST\",\"duration_ms\":4.51,\"message\":\"Critical database failure: DB_CONNECTION_LOST while querying orders\",\"context\":{\"endpoint\":\"/api/orders/critical\",\"error_code\":\"DB_CONNECTION_LOST\",\"pool\":\"orders_primary\"}}"
+        ]
+      ]
+    },
+    {
+      "stream": {
+        "app": "app",
+        "app_extracted": "app",
+        "batch_id": "d03-trace",
+        "context_endpoint": "/api/orders/critical",
+        "context_error_code": "DB_CONNECTION_LOST",
+        "context_pool": "orders_primary",
+        "detected_level": "CRITICAL",
+        "duration_ms": "4.511",
+        "event": "DB_CONNECTION_LOST",
+        "instance": "order-service-1",
+        "instance_extracted": "order-service-1",
+        "level": "CRITICAL",
+        "level_extracted": "CRITICAL",
+        "log_type": "app_json",
+        "log_type_extracted": "app_json",
+        "message": "Critical database failure: DB_CONNECTION_LOST while querying orders",
+        "request_id": "demo-trace-crit-01",
+        "service": "order-service",
+        "service_extracted": "order-service",
+        "service_name": "order-service",
+        "status_class": "na",
+        "status_class_extracted": "na",
+        "timestamp": "2026-12-09T05:16:54.332Z"
+      },
+      "values": [
+        [
+          "1796793414332000000",
+          "{\"timestamp\":\"2026-12-09T05:16:54.332Z\",\"app\":\"app\",\"log_type\":\"app_json\",\"service\":\"order-service\",\"instance\":\"order-service-1\",\"level\":\"CRITICAL\",\"status_class\":\"na\",\"request_id\":\"demo-trace-crit-01\",\"batch_id\":\"d03-trace\",\"event\":\"DB_CONNECTION_LOST\",\"duration_ms\":4.511,\"message\":\"Critical database failure: DB_CONNECTION_LOST while querying orders\",\"context\":{\"endpoint\":\"/api/orders/critical\",\"error_code\":\"DB_CONNECTION_LOST\",\"pool\":\"orders_primary\"}}"
+        ]
+      ]
+    }
+  ],
+  "es_slow_count": 3,
+  "loki_slow_count": 3
+}

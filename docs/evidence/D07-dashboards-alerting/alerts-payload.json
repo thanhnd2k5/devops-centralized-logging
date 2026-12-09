@@ -1,0 +1,257 @@
+[
+  {
+    "received_at": "2026-12-09T05:18:03.495Z",
+    "status": "resolved",
+    "title": "[RESOLVED] NginxHigh5xxSpike (Centralized Logging nginx-gateway critical)",
+    "state": "ok",
+    "alerts": [
+      {
+        "status": "resolved",
+        "labels": {
+          "alertname": "NginxHigh5xxSpike",
+          "grafana_folder": "Centralized Logging",
+          "service": "nginx-gateway",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+          "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+        },
+        "startsAt": "2026-12-09T05:16:50Z",
+        "endsAt": "2026-12-09T05:18:00Z",
+        "generatorURL": "http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1",
+        "fingerprint": "2c960b7e54f7d8a4",
+        "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1",
+        "dashboardURL": "",
+        "panelURL": "",
+        "values": {
+          "B": 8,
+          "C": 0
+        },
+        "valueString": "[ var='B' labels={} value=8 ], [ var='C' labels={} value=0 ]"
+      }
+    ],
+    "raw": {
+      "receiver": "alert-webhook",
+      "status": "resolved",
+      "alerts": [
+        {
+          "status": "resolved",
+          "labels": {
+            "alertname": "NginxHigh5xxSpike",
+            "grafana_folder": "Centralized Logging",
+            "service": "nginx-gateway",
+            "severity": "critical"
+          },
+          "annotations": {
+            "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+            "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+          },
+          "startsAt": "2026-12-09T05:16:50Z",
+          "endsAt": "2026-12-09T05:18:00Z",
+          "generatorURL": "http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1",
+          "fingerprint": "2c960b7e54f7d8a4",
+          "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1",
+          "dashboardURL": "",
+          "panelURL": "",
+          "values": {
+            "B": 8,
+            "C": 0
+          },
+          "valueString": "[ var='B' labels={} value=8 ], [ var='C' labels={} value=0 ]"
+        }
+      ],
+      "groupLabels": {
+        "alertname": "NginxHigh5xxSpike"
+      },
+      "commonLabels": {
+        "alertname": "NginxHigh5xxSpike",
+        "grafana_folder": "Centralized Logging",
+        "service": "nginx-gateway",
+        "severity": "critical"
+      },
+      "commonAnnotations": {
+        "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+        "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+      },
+      "externalURL": "http://localhost:3000/",
+      "version": "1",
+      "groupKey": "{}:{alertname=\"NginxHigh5xxSpike\"}",
+      "truncatedAlerts": 0,
+      "orgId": 1,
+      "title": "[RESOLVED] NginxHigh5xxSpike (Centralized Logging nginx-gateway critical)",
+      "state": "ok",
+      "message": "**Resolved**\n\nValue: B=8, C=0\nLabels:\n - alertname = NginxHigh5xxSpike\n - grafana_folder = Centralized Logging\n - service = nginx-gateway\n - severity = critical\nAnnotations:\n - description = 5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.\n - summary = Nginx gateway 5xx error spike detected (> 10 errors/1m)\nSource: http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1\nSilence: http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1\n"
+    }
+  },
+  {
+    "received_at": "2026-12-09T05:18:33.498Z",
+    "status": "firing",
+    "title": "[FIRING:1] NginxHigh5xxSpike (Centralized Logging nginx-gateway critical)",
+    "state": "alerting",
+    "alerts": [
+      {
+        "status": "firing",
+        "labels": {
+          "alertname": "NginxHigh5xxSpike",
+          "grafana_folder": "Centralized Logging",
+          "service": "nginx-gateway",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+          "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+        },
+        "startsAt": "2026-12-09T05:18:30Z",
+        "endsAt": "0001-01-01T00:00:00Z",
+        "generatorURL": "http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1",
+        "fingerprint": "2c960b7e54f7d8a4",
+        "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1",
+        "dashboardURL": "",
+        "panelURL": "",
+        "values": {
+          "B": 40,
+          "C": 1
+        },
+        "valueString": "[ var='B' labels={} value=40 ], [ var='C' labels={} value=1 ]"
+      }
+    ],
+    "raw": {
+      "receiver": "alert-webhook",
+      "status": "firing",
+      "alerts": [
+        {
+          "status": "firing",
+          "labels": {
+            "alertname": "NginxHigh5xxSpike",
+            "grafana_folder": "Centralized Logging",
+            "service": "nginx-gateway",
+            "severity": "critical"
+          },
+          "annotations": {
+            "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+            "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+          },
+          "startsAt": "2026-12-09T05:18:30Z",
+          "endsAt": "0001-01-01T00:00:00Z",
+          "generatorURL": "http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1",
+          "fingerprint": "2c960b7e54f7d8a4",
+          "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1",
+          "dashboardURL": "",
+          "panelURL": "",
+          "values": {
+            "B": 40,
+            "C": 1
+          },
+          "valueString": "[ var='B' labels={} value=40 ], [ var='C' labels={} value=1 ]"
+        }
+      ],
+      "groupLabels": {
+        "alertname": "NginxHigh5xxSpike"
+      },
+      "commonLabels": {
+        "alertname": "NginxHigh5xxSpike",
+        "grafana_folder": "Centralized Logging",
+        "service": "nginx-gateway",
+        "severity": "critical"
+      },
+      "commonAnnotations": {
+        "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+        "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+      },
+      "externalURL": "http://localhost:3000/",
+      "version": "1",
+      "groupKey": "{}:{alertname=\"NginxHigh5xxSpike\"}",
+      "truncatedAlerts": 0,
+      "orgId": 1,
+      "title": "[FIRING:1] NginxHigh5xxSpike (Centralized Logging nginx-gateway critical)",
+      "state": "alerting",
+      "message": "**Firing**\n\nValue: B=40, C=1\nLabels:\n - alertname = NginxHigh5xxSpike\n - grafana_folder = Centralized Logging\n - service = nginx-gateway\n - severity = critical\nAnnotations:\n - description = 5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.\n - summary = Nginx gateway 5xx error spike detected (> 10 errors/1m)\nSource: http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1\nSilence: http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1\n"
+    }
+  },
+  {
+    "received_at": "2026-12-09T05:19:33.495Z",
+    "status": "resolved",
+    "title": "[RESOLVED] NginxHigh5xxSpike (Centralized Logging nginx-gateway critical)",
+    "state": "ok",
+    "alerts": [
+      {
+        "status": "resolved",
+        "labels": {
+          "alertname": "NginxHigh5xxSpike",
+          "grafana_folder": "Centralized Logging",
+          "service": "nginx-gateway",
+          "severity": "critical"
+        },
+        "annotations": {
+          "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+          "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+        },
+        "startsAt": "2026-12-09T05:18:30Z",
+        "endsAt": "2026-12-09T05:19:20Z",
+        "generatorURL": "http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1",
+        "fingerprint": "2c960b7e54f7d8a4",
+        "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1",
+        "dashboardURL": "",
+        "panelURL": "",
+        "values": {
+          "B": 1,
+          "C": 0
+        },
+        "valueString": "[ var='B' labels={} value=1 ], [ var='C' labels={} value=0 ]"
+      }
+    ],
+    "raw": {
+      "receiver": "alert-webhook",
+      "status": "resolved",
+      "alerts": [
+        {
+          "status": "resolved",
+          "labels": {
+            "alertname": "NginxHigh5xxSpike",
+            "grafana_folder": "Centralized Logging",
+            "service": "nginx-gateway",
+            "severity": "critical"
+          },
+          "annotations": {
+            "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+            "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+          },
+          "startsAt": "2026-12-09T05:18:30Z",
+          "endsAt": "2026-12-09T05:19:20Z",
+          "generatorURL": "http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1",
+          "fingerprint": "2c960b7e54f7d8a4",
+          "silenceURL": "http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1",
+          "dashboardURL": "",
+          "panelURL": "",
+          "values": {
+            "B": 1,
+            "C": 0
+          },
+          "valueString": "[ var='B' labels={} value=1 ], [ var='C' labels={} value=0 ]"
+        }
+      ],
+      "groupLabels": {
+        "alertname": "NginxHigh5xxSpike"
+      },
+      "commonLabels": {
+        "alertname": "NginxHigh5xxSpike",
+        "grafana_folder": "Centralized Logging",
+        "service": "nginx-gateway",
+        "severity": "critical"
+      },
+      "commonAnnotations": {
+        "description": "5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.",
+        "summary": "Nginx gateway 5xx error spike detected (> 10 errors/1m)"
+      },
+      "externalURL": "http://localhost:3000/",
+      "version": "1",
+      "groupKey": "{}:{alertname=\"NginxHigh5xxSpike\"}",
+      "truncatedAlerts": 0,
+      "orgId": 1,
+      "title": "[RESOLVED] NginxHigh5xxSpike (Centralized Logging nginx-gateway critical)",
+      "state": "ok",
+      "message": "**Resolved**\n\nValue: B=1, C=0\nLabels:\n - alertname = NginxHigh5xxSpike\n - grafana_folder = Centralized Logging\n - service = nginx-gateway\n - severity = critical\nAnnotations:\n - description = 5xx count on nginx-gateway-1 exceeded 10 requests in the last 1 minute.\n - summary = Nginx gateway 5xx error spike detected (> 10 errors/1m)\nSource: http://localhost:3000/alerting/grafana/nginx_high_5xx_spike/view?orgId=1\nSilence: http://localhost:3000/alerting/silence/new?alertmanager=grafana&matcher=__alert_rule_uid__%3Dnginx_high_5xx_spike&matcher=service%3Dnginx-gateway&matcher=severity%3Dcritical&orgId=1\n"
+    }
+  }
+]

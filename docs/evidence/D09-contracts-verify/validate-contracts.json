@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "batch_filter": null,
+  "results": [
+    {
+      "source": "gateway.access.json.log",
+      "total_lines": 119,
+      "checked_records": 119,
+      "invalid_records": 0,
+      "errors": []
+    },
+    {
+      "source": "web-1.access.json.log",
+      "total_lines": 14,
+      "checked_records": 14,
+      "invalid_records": 0,
+      "errors": []
+    },
+    {
+      "source": "web-2.access.json.log",
+      "total_lines": 14,
+      "checked_records": 14,
+      "invalid_records": 0,
+      "errors": []
+    },
+    {
+      "source": "order-service.app.json.log",
+      "total_lines": 105,
+      "checked_records": 105,
+      "invalid_records": 0,
+      "errors": []
+    },
+    {
+      "source": "order-service.multiline.log",
+      "total_physical_lines": 126,
+      "events_detected": 18,
+      "multiline_events_valid": 18,
+      "invalid_records": 0,
+      "errors": []
+    }
+  ]
+}

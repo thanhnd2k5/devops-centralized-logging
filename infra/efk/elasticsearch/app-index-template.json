@@ -1,0 +1,39 @@
+{
+  "index_patterns": ["app-logs-*"],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "1s"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "timestamp": { "type": "date" },
+        "app": { "type": "keyword" },
+        "log_type": { "type": "keyword" },
+        "service": { "type": "keyword" },
+        "instance": { "type": "keyword" },
+        "level": { "type": "keyword" },
+        "status_class": { "type": "keyword" },
+        "request_id": { "type": "keyword" },
+        "batch_id": { "type": "keyword" },
+        "event": { "type": "keyword" },
+        "duration_ms": { "type": "float" },
+        "message": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 512
+            }
+          }
+        },
+        "log": { "type": "text" },
+        "log_time": { "type": "keyword" },
+        "context": { "type": "object" }
+      }
+    }
+  }
+}

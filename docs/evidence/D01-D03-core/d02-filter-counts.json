@@ -1,0 +1,114 @@
+{
+  "es_status_class": [
+    {
+      "key": "2xx",
+      "doc_count": 50
+    },
+    {
+      "key": "4xx",
+      "doc_count": 30
+    },
+    {
+      "key": "5xx",
+      "doc_count": 20
+    }
+  ],
+  "loki_status_class": [
+    {
+      "metric": {
+        "status_class": "2xx"
+      },
+      "value": [
+        1796793422.856,
+        "50"
+      ]
+    },
+    {
+      "metric": {
+        "status_class": "4xx"
+      },
+      "value": [
+        1796793422.856,
+        "30"
+      ]
+    },
+    {
+      "metric": {
+        "status_class": "5xx"
+      },
+      "value": [
+        1796793422.856,
+        "20"
+      ]
+    }
+  ],
+  "es_app_levels": [
+    {
+      "key": "INFO",
+      "doc_count": 30
+    },
+    {
+      "key": "WARN",
+      "doc_count": 22
+    },
+    {
+      "key": "DEBUG",
+      "doc_count": 15
+    },
+    {
+      "key": "ERROR",
+      "doc_count": 10
+    },
+    {
+      "key": "CRITICAL",
+      "doc_count": 5
+    }
+  ],
+  "loki_app_levels": [
+    {
+      "metric": {
+        "level": "CRITICAL"
+      },
+      "value": [
+        1796793422.869,
+        "5"
+      ]
+    },
+    {
+      "metric": {
+        "level": "DEBUG"
+      },
+      "value": [
+        1796793422.869,
+        "15"
+      ]
+    },
+    {
+      "metric": {
+        "level": "ERROR"
+      },
+      "value": [
+        1796793422.869,
+        "10"
+      ]
+    },
+    {
+      "metric": {
+        "level": "INFO"
+      },
+      "value": [
+        1796793422.869,
+        "30"
+      ]
+    },
+    {
+      "metric": {
+        "level": "WARN"
+      },
+      "value": [
+        1796793422.869,
+        "22"
+      ]
+    }
+  ]
+}

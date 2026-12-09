@@ -1,0 +1,19 @@
+{
+  "es_count": 5,
+  "loki_count": 5,
+  "es_sample": {
+    "@timestamp": "2026-12-09T05:16:57.028Z",
+    "level": "ERROR",
+    "log_time": "2026-12-09 05:16:57,028",
+    "batch_id": "d04-multi-01",
+    "request_id": "d04-crash-01",
+    "status_class": "na",
+    "app": "app",
+    "log_type": "app_multiline",
+    "message": "PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]",
+    "service": "order-service",
+    "log": "2026-12-09 05:16:57,028 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-01] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\nTraceback (most recent call last):\n  File \"/app/server.py\", line 130, in handle_crash\n    charge_remote_gateway(card_number, amount)\n  File \"/app/server.py\", line 124, in charge_remote_gateway\n    raise TimeoutError(\"Bank gateway did not respond within 3000ms\")\nTimeoutError: Bank gateway did not respond within 3000ms\n",
+    "instance": "order-service-1"
+  },
+  "loki_sample": "2026-12-09 05:16:57,063 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-05] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card [REDACTED_CARD]\nTraceback (most recent call last):\n  File \"/app/server.py\", line 130, in handle_crash\n    charge_remote_gateway(card_number, amount)\n  File \"/app/server.py\", line 124, in charge_remote_gateway\n    raise TimeoutError(\"Bank gateway did not respond within 3000ms\")\nTimeoutError: Bank gateway did not respond within 3000ms"
+}

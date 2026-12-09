@@ -1,0 +1,5 @@
+Run Timestamp: 2026-12-09T14:49:08+07:00
+Profile: all (11 containers)
+Git Commit: 169d1aba96ebc18a278b4cb77c35bcdab7f4ef69
+Command: powershell -ExecutionPolicy Bypass -File scripts/verify-stack.ps1 -CleanStart -EvidenceDir docs/evidence/D09-contracts-verify
+Result: PASS

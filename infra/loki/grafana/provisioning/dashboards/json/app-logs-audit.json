@@ -1,0 +1,90 @@
+{
+  "uid": "app-logs-multiline-pii",
+  "title": "Application Logs, Multiline & PII Audit",
+  "tags": ["order-service", "multiline", "pii", "loki"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "barchart",
+      "title": "Application Log Distribution by Level (DEBUG -> CRITICAL)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 7, "w": 10, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (level) (count_over_time({app=\"app\"}[$__range]))",
+          "legendFormat": "{{level}}",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Application Log Rate by Level",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 7, "w": 14, "x": 10, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (level) (count_over_time({app=\"app\"}[$__interval]))",
+          "legendFormat": "{{level}}",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "logs",
+      "title": "Merged Multiline Python Tracebacks (order-service)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 7 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"app\", log_type=\"app_multiline\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true }
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "PII Masking Audit (Redacted Records)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"app\"} |~ \"\\\\[REDACTED_(EMAIL|PHONE|CARD|TOKEN)\\\\]\"",
+          "queryType": "range"
+        }
+      ],
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true }
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "CRITICAL & ERROR Events (order-service)",
+      "datasource": { "type": "loki", "uid": "loki-main" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{app=\"app\", level=~\"ERROR|CRITICAL\"}",
+          "queryType": "range"
+        }
+      ],
+      "options": { "showTime": true, "wrapLogMessage": true, "enableLogDetails": true }
+    }
+  ]
+}

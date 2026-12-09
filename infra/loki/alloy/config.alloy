@@ -1,0 +1,150 @@
+local.file_match "json_logs" {
+  path_targets = [
+    { "__path__" = "/var/log/shared/nginx/*.access.json.log" },
+    { "__path__" = "/var/log/shared/app/*.app.json.log" },
+  ]
+  sync_period = "1s"
+}
+
+loki.source.file "json_logs" {
+  targets       = local.file_match.json_logs.targets
+  tail_from_end = false
+  forward_to    = [loki.process.json_pipeline.receiver]
+}
+
+loki.process "json_pipeline" {
+  // Go RE2 in-flight PII masking before JSON parsing (preserves JSON syntax)
+  stage.replace {
+    expression = "Bearer\\s+(?P<pii>[A-Za-z0-9\\-._~+/]+=*)"
+    replace    = "[REDACTED_TOKEN]"
+  }
+
+  stage.replace {
+    expression = "(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+    replace    = "[REDACTED_EMAIL]"
+  }
+
+  stage.replace {
+    expression = "(?:\\b)(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:\\b)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:\\b)(?P<pii>0[35789]\\d{8})(?:\\b)"
+    replace    = "[REDACTED_PHONE]"
+  }
+
+  stage.json {
+    expressions = {
+      timestamp    = "timestamp",
+      app          = "app",
+      log_type     = "log_type",
+      service      = "service",
+      instance     = "instance",
+      level        = "level",
+      status_class = "status_class",
+    }
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+
+  // Strictly bound stream labels to 6 low-cardinality fields
+  stage.labels {
+    values = {
+      app          = "",
+      log_type     = "",
+      service      = "",
+      instance     = "",
+      level        = "",
+      status_class = "",
+    }
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+local.file_match "multiline_logs" {
+  path_targets = [
+    { "__path__" = "/var/log/shared/app/*.multiline.log" },
+  ]
+  sync_period = "1s"
+}
+
+loki.source.file "multiline_logs" {
+  targets       = local.file_match.multiline_logs.targets
+  tail_from_end = false
+  forward_to    = [loki.process.multiline_pipeline.receiver]
+}
+
+loki.process "multiline_pipeline" {
+  stage.multiline {
+    firstline     = "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2},\\d{3} \\[(DEBUG|INFO|WARN|ERROR|CRITICAL)\\]"
+    max_lines     = 128
+    max_wait_time = "2s"
+  }
+
+  stage.regex {
+    expression = "^(?P<timestamp>\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2},\\d{3}) \\[(?P<level>DEBUG|INFO|WARN|ERROR|CRITICAL)\\] \\[service=(?P<service>[^\\]]+)\\] \\[instance=(?P<instance>[^\\]]+)\\]"
+  }
+
+  stage.timestamp {
+    source   = "timestamp"
+    format   = "2006-01-02 15:04:05,000"
+    location = "UTC"
+  }
+
+  stage.replace {
+    expression = "Bearer\\s+(?P<pii>[A-Za-z0-9\\-._~+/]+=*)"
+    replace    = "[REDACTED_TOKEN]"
+  }
+
+  stage.replace {
+    expression = "(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+    replace    = "[REDACTED_EMAIL]"
+  }
+
+  stage.replace {
+    expression = "(?:\\b)(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:\\b)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:\\b)(?P<pii>0[35789]\\d{8})(?:\\b)"
+    replace    = "[REDACTED_PHONE]"
+  }
+
+  stage.static_labels {
+    values = {
+      app          = "app",
+      log_type     = "app_multiline",
+      status_class = "na",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level    = "",
+      service  = "",
+      instance = "",
+    }
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+loki.write "local_loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

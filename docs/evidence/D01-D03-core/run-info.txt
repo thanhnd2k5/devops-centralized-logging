@@ -1,0 +1,5 @@
+Run Timestamp: 2026-12-09T12:17:02+07:00
+Profile: all
+Git Commit: 169d1aba96ebc18a278b4cb77c35bcdab7f4ef69
+Batches: d01-smoke (150 mixed), d02-filter (100 deterministic 50/30/20), d03-trace (demo-trace-crit-01 + 3 slow)
+Result: PASS

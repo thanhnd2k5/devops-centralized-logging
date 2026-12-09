@@ -1,0 +1,17 @@
+metric,unit,efk,loki,notes
+raw_dataset_lines,lines,20000,20000,10000 gateway + 5000 web-1 + 5000 web-2 (80% 2xx / 14% 4xx / 6% 5xx)
+raw_dataset_size_mib,MiB,9.141,9.141,Generated fresh within 5m UTC window before each run
+ram_idle_mib,MiB,1711.72,228.67,Sum of container MemUsage after 30s stabilization
+ram_peak_mib,MiB,1747.75,310.01,Peak stack MemUsage during 20k ingestion
+cpu_avg_pct,%,260.33,131.29,Average aggregate stack CPU% during ingestion
+cpu_peak_pct,%,505.15,243.35,Peak aggregate stack CPU% during ingestion
+ingest_duration_sec,s,6.279,6.218,"Time from atomic mv to 20,000 indexed/queryable records"
+ingest_throughput_lps,lines/s,3185.2,3216.5,20000 / ingest_duration_sec
+disk_volume_mib,MiB,7.867,10.086,Total data volume size after ES forcemerge / Loki flush
+disk_volume_ratio_vs_raw,x,0.861,1.103,disk_volume_mib / raw_dataset_size_mib
+index_or_chunks_mib,MiB,2.325,0.41,ES nginx-logs-* store.size vs Loki /loki/chunks
+index_or_chunks_ratio_vs_raw,x,0.254,0.045,index_or_chunks_mib / raw_dataset_size_mib
+Q1_median_ms,ms,33.08,30.54,"runs_efk=[86.19, 32.87, 33.08] hits=1200 | runs_loki=[154.87, 30.54, 29.25] hits=100"
+Q2_median_ms,ms,20.66,68.15,"runs_efk=[19.15, 36.95, 20.66] hits=20000 | runs_loki=[156.79, 68.15, 48.26] hits=20000"
+Q3_median_ms,ms,27.02,33.94,"runs_efk=[42.39, 27.02, 26.33] hits=146 | runs_loki=[33.94, 42.48, 33.86] hits=100"
+Q4_median_ms,ms,18.36,33.39,"runs_efk=[18.36, 21.24, 17.99] hits=1 | runs_loki=[63.04, 33.39, 33.26] hits=1"

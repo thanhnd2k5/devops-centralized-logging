@@ -1,0 +1,178 @@
+{
+    "efk":  {
+                "idle_containers":  {
+                                        "order-service":  {
+                                                              "cpu":  0.01,
+                                                              "mem_mib":  16.09
+                                                          },
+                                        "elasticsearch":  {
+                                                              "cpu":  14.89,
+                                                              "mem_mib":  1139.71
+                                                          },
+                                        "kibana":  {
+                                                       "cpu":  7.72,
+                                                       "mem_mib":  519.1
+                                                   },
+                                        "nginx-gateway":  {
+                                                              "cpu":  0,
+                                                              "mem_mib":  10.44
+                                                          },
+                                        "nginx-web-1":  {
+                                                            "cpu":  3.06,
+                                                            "mem_mib":  10.36
+                                                        },
+                                        "nginx-web-2":  {
+                                                            "cpu":  0,
+                                                            "mem_mib":  10.4
+                                                        },
+                                        "fluent-bit":  {
+                                                           "cpu":  0.12,
+                                                           "mem_mib":  5.61
+                                                       }
+                                    },
+                "idle_ram_mib":  1711.72,
+                "raw_bytes":  9585227,
+                "avg_cpu_pct":  260.33,
+                "disk_mib":  7.867,
+                "raw_mib":  9.141,
+                "idle_cpu_pct":  25.8,
+                "disk_bytes":  8248645,
+                "ingest_sec":  6.279,
+                "store_bytes":  2437849,
+                "store_ratio":  0.254,
+                "queries":  {
+                                "Q1":  {
+                                           "runs_ms":  [
+                                                           86.19,
+                                                           32.87,
+                                                           33.08
+                                                       ],
+                                           "median_ms":  33.08,
+                                           "hits":  1200
+                                       },
+                                "Q2":  {
+                                           "runs_ms":  [
+                                                           19.15,
+                                                           36.95,
+                                                           20.66
+                                                       ],
+                                           "median_ms":  20.66,
+                                           "hits":  20000
+                                       },
+                                "Q3":  {
+                                           "runs_ms":  [
+                                                           42.39,
+                                                           27.02,
+                                                           26.33
+                                                       ],
+                                           "median_ms":  27.02,
+                                           "hits":  146
+                                       },
+                                "Q4":  {
+                                           "runs_ms":  [
+                                                           18.36,
+                                                           21.24,
+                                                           17.99
+                                                       ],
+                                           "median_ms":  18.36,
+                                           "hits":  1
+                                       }
+                            },
+                "throughput_lps":  3185.2,
+                "storage_note":  "es-data walk bytes (volume=devops-centralized-logging_es-data, index store.size=2437849 B after forcemerge=1)",
+                "store_mib":  2.325,
+                "disk_ratio":  0.861,
+                "peak_cpu_pct":  505.15,
+                "peak_ram_mib":  1747.75
+            },
+    "loki":  {
+                 "idle_containers":  {
+                                         "order-service":  {
+                                                               "cpu":  0.01,
+                                                               "mem_mib":  16.09
+                                                           },
+                                         "alloy":  {
+                                                       "cpu":  0.44,
+                                                       "mem_mib":  36.68
+                                                   },
+                                         "nginx-gateway":  {
+                                                               "cpu":  3.13,
+                                                               "mem_mib":  10.4
+                                                           },
+                                         "nginx-web-1":  {
+                                                             "cpu":  0,
+                                                             "mem_mib":  10.4
+                                                         },
+                                         "grafana":  {
+                                                         "cpu":  0.27,
+                                                         "mem_mib":  82.09
+                                                     },
+                                         "nginx-web-2":  {
+                                                             "cpu":  0,
+                                                             "mem_mib":  10.51
+                                                         },
+                                         "alert-webhook":  {
+                                                               "cpu":  10.04,
+                                                               "mem_mib":  14.62
+                                                           },
+                                         "loki":  {
+                                                      "cpu":  0.6,
+                                                      "mem_mib":  47.88
+                                                  }
+                                     },
+                 "idle_ram_mib":  228.67,
+                 "raw_bytes":  9585227,
+                 "avg_cpu_pct":  131.29,
+                 "disk_mib":  10.086,
+                 "raw_mib":  9.141,
+                 "idle_cpu_pct":  14.49,
+                 "disk_bytes":  10576194,
+                 "ingest_sec":  6.218,
+                 "store_bytes":  429507,
+                 "store_ratio":  0.045,
+                 "queries":  {
+                                 "Q1":  {
+                                            "runs_ms":  [
+                                                            154.87,
+                                                            30.54,
+                                                            29.25
+                                                        ],
+                                            "median_ms":  30.54,
+                                            "hits":  100
+                                        },
+                                 "Q2":  {
+                                            "runs_ms":  [
+                                                            156.79,
+                                                            68.15,
+                                                            48.26
+                                                        ],
+                                            "median_ms":  68.15,
+                                            "hits":  20000
+                                        },
+                                 "Q3":  {
+                                            "runs_ms":  [
+                                                            33.94,
+                                                            42.48,
+                                                            33.86
+                                                        ],
+                                            "median_ms":  33.94,
+                                            "hits":  100
+                                        },
+                                 "Q4":  {
+                                            "runs_ms":  [
+                                                            63.04,
+                                                            33.39,
+                                                            33.26
+                                                        ],
+                                            "median_ms":  33.39,
+                                            "hits":  1
+                                        }
+                             },
+                 "throughput_lps":  3216.5,
+                 "storage_note":  "loki-data walk bytes (volume=devops-centralized-logging_loki-data, chunks=429507 B after POST /flush)",
+                 "store_mib":  0.41,
+                 "disk_ratio":  1.103,
+                 "peak_cpu_pct":  243.35,
+                 "peak_ram_mib":  310.01
+             }
+}

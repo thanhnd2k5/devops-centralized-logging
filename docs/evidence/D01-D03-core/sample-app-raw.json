@@ -1,0 +1,97 @@
+[
+  {
+    "timestamp": "2026-12-09T05:16:57.363Z",
+    "app": "app",
+    "log_type": "app_json",
+    "service": "order-service",
+    "instance": "order-service-1",
+    "level": "WARN",
+    "status_class": "na",
+    "request_id": "d06-pii-06",
+    "batch_id": "d06-pii-01",
+    "event": "UNAUTHORIZED_ACCESS",
+    "duration_ms": 1.012,
+    "message": "Rejected unauthorized order access with token Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+    "context": {
+      "endpoint": "/api/orders/unauthorized",
+      "auth_header": "Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+      "reason": "invalid_signature"
+    }
+  },
+  {
+    "timestamp": "2026-12-09T05:16:57.374Z",
+    "app": "app",
+    "log_type": "app_json",
+    "service": "order-service",
+    "instance": "order-service-1",
+    "level": "WARN",
+    "status_class": "na",
+    "request_id": "d06-pii-07",
+    "batch_id": "d06-pii-01",
+    "event": "UNAUTHORIZED_ACCESS",
+    "duration_ms": 1.011,
+    "message": "Rejected unauthorized order access with token Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+    "context": {
+      "endpoint": "/api/orders/unauthorized",
+      "auth_header": "Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123",
+      "reason": "invalid_signature"
+    }
+  },
+  {
+    "timestamp": "2026-12-09T05:16:57.386Z",
+    "app": "app",
+    "log_type": "app_json",
+    "service": "order-service",
+    "instance": "order-service-1",
+    "level": "ERROR",
+    "status_class": "na",
+    "request_id": "d06-pii-08",
+    "batch_id": "d06-pii-01",
+    "event": "PAYMENT_CRASH",
+    "duration_ms": 3.603,
+    "message": "PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333",
+    "context": {
+      "endpoint": "/api/orders/crash",
+      "exception": "TimeoutError",
+      "card_number": "4532-1111-2222-3333"
+    }
+  },
+  {
+    "timestamp": "2026-12-09T05:16:57.396Z",
+    "app": "app",
+    "log_type": "app_json",
+    "service": "order-service",
+    "instance": "order-service-1",
+    "level": "ERROR",
+    "status_class": "na",
+    "request_id": "d06-pii-09",
+    "batch_id": "d06-pii-01",
+    "event": "PAYMENT_CRASH",
+    "duration_ms": 3.5,
+    "message": "PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333",
+    "context": {
+      "endpoint": "/api/orders/crash",
+      "exception": "TimeoutError",
+      "card_number": "4532-1111-2222-3333"
+    }
+  },
+  {
+    "timestamp": "2026-12-09T05:16:57.404Z",
+    "app": "app",
+    "log_type": "app_json",
+    "service": "order-service",
+    "instance": "order-service-1",
+    "level": "ERROR",
+    "status_class": "na",
+    "request_id": "d06-pii-10",
+    "batch_id": "d06-pii-01",
+    "event": "PAYMENT_CRASH",
+    "duration_ms": 3.479,
+    "message": "PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333",
+    "context": {
+      "endpoint": "/api/orders/crash",
+      "exception": "TimeoutError",
+      "card_number": "4532-1111-2222-3333"
+    }
+  }
+]

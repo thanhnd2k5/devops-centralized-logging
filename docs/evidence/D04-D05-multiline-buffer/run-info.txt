@@ -1,0 +1,7 @@
+﻿Run Timestamp: 2026-12-09T12:32:09+07:00
+Profiles: all (D04), efk isolated (D05)
+Git Commit: 169d1aba96ebc18a278b4cb77c35bcdab7f4ef69
+Commands:
+  D04: python scripts/traffic_generator.py --mode d04 --count 5 --batch d04-multi-01
+  D05: docker stop elasticsearch -> ok-burst 200 (batch d05-outage-001) -> wait 30s -> docker start elasticsearch
+Result: PASS (D04: 5/5 multiline events on ES & Loki; D05: 400/400 recovered with 0 loss)

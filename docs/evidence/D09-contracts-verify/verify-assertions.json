@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "batch_prefix": "verify-20261209144857",
+  "checks": [
+    {
+      "check": "HEALTH_PROVISIONING",
+      "status": "PASS",
+      "detail": "flb_ok=True gf_ds=1 gf_dash=2 gf_rules=1 kbn_dv=3"
+    },
+    {
+      "check": "D01_MULTI_INSTANCE",
+      "status": "PASS",
+      "detail": "es={'order-service-1': 123, 'nginx-gateway-1': 119, 'nginx-web-1': 14, 'nginx-web-2': 14} loki={'nginx-gateway-1': 119, 'nginx-web-1': 14, 'nginx-web-2': 14, 'order-service-1': 123}"
+    },
+    {
+      "check": "D02_FILTER_AND_LEVELS",
+      "status": "PASS",
+      "detail": "es_cls={'2xx': 50, '4xx': 30, '5xx': 20} lk_cls={'2xx': 50, '4xx': 30, '5xx': 20} es_lvl={'INFO': 30, 'WARN': 22, 'DEBUG': 15, 'ERROR': 10, 'CRITICAL': 5} lk_lvl={'CRITICAL': 5, 'DEBUG': 15, 'ERROR': 10, 'INFO': 30, 'WARN': 22}"
+    },
+    {
+      "check": "D03_TRACE_AND_SLOW",
+      "status": "PASS",
+      "detail": "es_trace=2 lk_trace=2 es_slow=3 lk_slow=3"
+    },
+    {
+      "check": "D04_MULTILINE_GROUPING",
+      "status": "PASS",
+      "detail": "es_multiline=5 loki_multiline=5"
+    },
+    {
+      "check": "D06_PII_MASKING",
+      "status": "PASS",
+      "detail": "es_raw={'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0} lk_raw={'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0} es_redacted={'[REDACTED_EMAIL]': 8, '[REDACTED_PHONE]': 8, '[REDACTED_CARD]': 10, '[REDACTED_TOKEN]': 7} lk_redacted={'[REDACTED_EMAIL]': 38, '[REDACTED_PHONE]': 38, '[REDACTED_CARD]': 45, '[REDACTED_TOKEN]': 29}"
+    },
+    {
+      "check": "NFR05_LOKI_LABELS",
+      "status": "PASS",
+      "detail": "labels=['app', 'instance', 'level', 'log_type', 'service', 'service_name', 'status_class']"
+    }
+  ]
+}

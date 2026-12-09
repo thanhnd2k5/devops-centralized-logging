@@ -1,0 +1,35 @@
+2026-12-09 05:16:57,028 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-01] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333
+Traceback (most recent call last):
+  File "/app/server.py", line 130, in handle_crash
+    charge_remote_gateway(card_number, amount)
+  File "/app/server.py", line 124, in charge_remote_gateway
+    raise TimeoutError("Bank gateway did not respond within 3000ms")
+TimeoutError: Bank gateway did not respond within 3000ms
+2026-12-09 05:16:57,037 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-02] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333
+Traceback (most recent call last):
+  File "/app/server.py", line 130, in handle_crash
+    charge_remote_gateway(card_number, amount)
+  File "/app/server.py", line 124, in charge_remote_gateway
+    raise TimeoutError("Bank gateway did not respond within 3000ms")
+TimeoutError: Bank gateway did not respond within 3000ms
+2026-12-09 05:16:57,046 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-03] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333
+Traceback (most recent call last):
+  File "/app/server.py", line 130, in handle_crash
+    charge_remote_gateway(card_number, amount)
+  File "/app/server.py", line 124, in charge_remote_gateway
+    raise TimeoutError("Bank gateway did not respond within 3000ms")
+TimeoutError: Bank gateway did not respond within 3000ms
+2026-12-09 05:16:57,055 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-04] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333
+Traceback (most recent call last):
+  File "/app/server.py", line 130, in handle_crash
+    charge_remote_gateway(card_number, amount)
+  File "/app/server.py", line 124, in charge_remote_gateway
+    raise TimeoutError("Bank gateway did not respond within 3000ms")
+TimeoutError: Bank gateway did not respond within 3000ms
+2026-12-09 05:16:57,063 [ERROR] [service=order-service] [instance=order-service-1] [request_id=d04-crash-05] [batch_id=d04-multi-01] PaymentProcessingError: Upstream bank timeout for card 4532-1111-2222-3333
+Traceback (most recent call last):
+  File "/app/server.py", line 130, in handle_crash
+    charge_remote_gateway(card_number, amount)
+  File "/app/server.py", line 124, in charge_remote_gateway
+    raise TimeoutError("Bank gateway did not respond within 3000ms")
+TimeoutError: Bank gateway did not respond within 3000ms

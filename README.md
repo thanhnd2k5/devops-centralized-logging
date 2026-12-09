@@ -1,7 +1,7 @@
 # Centralized Logging Lab — EFK & Grafana Loki
 
 - **Phiên bản đặc tả:** **v3.0** (kiến trúc tinh gọn 2 tầng, 2 ngăn xếp đối chứng **EFK vs Grafana Loki**, tập trung vào độ tin cậy đường ống, bảo mật log in-flight, cảnh báo tự động và đo đạc định lượng thực tế).
-- **Trạng thái hiện tại:** Hoàn thiện đặc tả thiết kế & hợp đồng dữ liệu (`docs/`). Mã nguồn hạ tầng Docker Compose, dịch vụ nguồn phát sinh log, cấu hình EFK/Loki và bộ script kiểm chứng sẽ triển khai theo đúng đặc tả trong `docs/`.
+- **Trạng thái hiện tại:** Đã hoàn thiện đặc tả thiết kế (`docs/`), mã nguồn hạ tầng (`docker-compose.yml`, `services/`, `infra/`, `scripts/`) và bộ bằng chứng thực nghiệm đầy đủ `D00`–`D09` (`docs/evidence/`). Bước tiếp theo là biên soạn báo cáo kỹ thuật & slide từ dữ liệu thực nghiệm.
 
 ---
 
@@ -76,9 +76,9 @@ devops-centralized-logging/
 
 ---
 
-## 4. Hợp đồng lệnh vận hành (kích hoạt sau pha triển khai)
+## 4. Hướng dẫn vận hành nhanh
 
-> **Lưu ý:** Các lệnh dưới đây là giao diện vận hành mục tiêu theo [docs/02-ARCHITECTURE_AND_DESIGN.md](docs/02-ARCHITECTURE_AND_DESIGN.md), sẽ thực thi sau khi hoàn tất mã nguồn `docker-compose.yml`, `services/`, `infra/` và `scripts/`.
+> **Lưu ý Windows:** Nếu lệnh `python` gặp Microsoft Store alias (`Python was not found`), hãy thay bằng `py` (các script `.ps1` đã tự động fallback sang `py`).
 
 ```powershell
 # 1. Khởi chạy đồng thời Workload + EFK + Loki + Alert Webhook (11 container)
