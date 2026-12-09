@@ -24,13 +24,27 @@ loki.process "json_pipeline" {
     replace    = "[REDACTED_EMAIL]"
   }
 
+  // Card & phone use non-digit boundaries (same semantics as Lua %f[%d] / %f[%D]),
+  // not \b: \b misses numbers glued to letters/underscore or JSON escapes like \n0987...
+  // RE2 has no lookaround, so the boundary char is consumed; a 2nd pass catches
+  // values separated by a single character (e.g. "0987654321 0912345678").
   stage.replace {
-    expression = "(?:\\b)(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:\\b)"
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
     replace    = "[REDACTED_CARD]"
   }
 
   stage.replace {
-    expression = "(?:\\b)(?P<pii>0[35789]\\d{8})(?:\\b)"
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
+    replace    = "[REDACTED_PHONE]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
     replace    = "[REDACTED_PHONE]"
   }
 
@@ -110,13 +124,27 @@ loki.process "multiline_pipeline" {
     replace    = "[REDACTED_EMAIL]"
   }
 
+  // Card & phone use non-digit boundaries (same semantics as Lua %f[%d] / %f[%D]),
+  // not \b: \b misses numbers glued to letters/underscore or JSON escapes like \n0987...
+  // RE2 has no lookaround, so the boundary char is consumed; a 2nd pass catches
+  // values separated by a single character (e.g. "0987654321 0912345678").
   stage.replace {
-    expression = "(?:\\b)(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:\\b)"
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
     replace    = "[REDACTED_CARD]"
   }
 
   stage.replace {
-    expression = "(?:\\b)(?P<pii>0[35789]\\d{8})(?:\\b)"
+    expression = "(?:^|[^0-9])(?P<pii>\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4}[-\\s]?\\d{4})(?:[^0-9]|$)"
+    replace    = "[REDACTED_CARD]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
+    replace    = "[REDACTED_PHONE]"
+  }
+
+  stage.replace {
+    expression = "(?:^|[^0-9])(?P<pii>0[35789]\\d{8})(?:[^0-9]|$)"
     replace    = "[REDACTED_PHONE]"
   }
 

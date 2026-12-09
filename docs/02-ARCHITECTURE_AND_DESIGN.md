@@ -105,7 +105,7 @@ Mạng nội bộ duy nhất: `logging-net` (bridge). Mọi cổng ánh xạ ra 
 |---|---|---|
 | `shared-logs` | 4 Workload (`:rw`), `fluent-bit` & `alloy` (`:ro`) | Chứa toàn bộ tệp log nguồn (`nginx/`, `app/`) |
 | `es-data` | `elasticsearch` (`/usr/share/elasticsearch/data`) | Dữ liệu Lucene index của Elasticsearch (đo dung lượng `D08`) |
-| `flb-state` | `fluent-bit` (`/var/log/flb-storage`) | Checkpoint SQLite `tail.db` và disk chunk buffer (`D05`) |
+| `flb-state` | `fluent-bit` (`/var/log/flb-storage`) | Checkpoint SQLite riêng cho từng input (`flb_tail_nginx.db`, `flb_tail_app.db`, `flb_tail_multiline.db`) và disk chunk buffer (`D05`) |
 | `loki-data` | `loki` (`/loki`) | TSDB index và chunk nén của Loki (đo dung lượng `D08`) |
 | `alloy-state` | `alloy` (`/var/lib/alloy/data`) | Lưu tệp vị trí đọc (`positions.yml`) của Grafana Alloy |
 | `grafana-data` | `grafana` (`/var/lib/grafana`) | Trạng thái SQLite & alerting của Grafana |
@@ -173,11 +173,12 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 | Loại PII | Chuỗi thay thế | Fluent Bit — **Lua Pattern** (`pii_mask.lua`) | Grafana Alloy — **Go RE2** (`stage.replace` capture group) |
 |---|---|---|---|
 | Email | `[REDACTED_EMAIL]` | `[%w%._%%%+%-]+@[%w%.%-]+%.%a%a+` | `(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})` |
-| Số thẻ (16 số) | `[REDACTED_CARD]` | `%f[%d]%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d%f[%D]` | `(?:\b)(?P<pii>\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})(?:\b)` |
-| Số điện thoại VN | `[REDACTED_PHONE]` | `%f[%d]0[35789]%d%d%d%d%d%d%d%d%f[%D]` | `(?:\b)(?P<pii>0[35789]\d{8})(?:\b)` |
+| Số thẻ (16 số) | `[REDACTED_CARD]` | `%f[%d]%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d%f[%D]` | `(?:^\|[^0-9])(?P<pii>\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})(?:[^0-9]\|$)` |
+| Số điện thoại VN | `[REDACTED_PHONE]` | `%f[%d]0[35789]%d%d%d%d%d%d%d%d%f[%D]` | `(?:^\|[^0-9])(?P<pii>0[35789]\d{8})(?:[^0-9]\|$)` |
 | Bearer Token / JWT | `Bearer [REDACTED_TOKEN]` | `Bearer%s+[%w%-%.%_~%+/]+=*` | `Bearer\s+(?P<pii>[A-Za-z0-9\-._~+/]+=*)` → replace `[REDACTED_TOKEN]` |
 
 - **Trên Fluent Bit:** `pii_mask.lua` duyệt đệ quy qua toàn bộ record Lua (cả trường chuỗi cấp 1 như `message`, `uri`, `log` lẫn mọi trường con trong nested table `context`) nên không làm hỏng cấu trúc JSON.
+- **Ranh giới số thống nhất 2 engine:** Lua dùng frontier `%f[%d]`/`%f[%D]`; RE2 không hỗ trợ lookaround nên dùng ký tự không-phải-số `(?:^|[^0-9])`…`(?:[^0-9]|$)` thay cho `\b` (vì `\b` bỏ sót số dính liền chữ cái/`_` hoặc escape JSON như `\n0987…`). Do ký tự biên bị "tiêu thụ", Alloy chạy mỗi mẫu thẻ/SĐT **2 lượt** để bắt các giá trị chỉ cách nhau 1 ký tự.
 - **Trên Grafana Alloy:** `stage.replace` chạy trên dòng log thô trước `stage.json`, chỉ thay đúng nội dung trong group `pii` bằng chuỗi ASCII thuần `[REDACTED_*]` (không chứa dấu `"` hay `\`) nên bảo toàn 100% cú pháp JSON.
 
 ---
@@ -188,12 +189,12 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 
 1. **Fluent Bit (`infra/efk/fluent-bit/`):**
    - `[SERVICE]`: `Flush 1`, `HTTP_Server On` (`:2020`), `storage.path /var/log/flb-storage/chunks`, `storage.backlog.mem_limit 10M`.
-   - 3 `[INPUT]` (`tail`) với `storage.type filesystem`, `Read_from_Head true`, `DB /var/log/flb-storage/flb_tail.db`:
+   - 3 `[INPUT]` (`tail`) với `storage.type filesystem`, `Read_from_Head true`, mỗi input một tệp `DB /var/log/flb-storage/flb_tail_<input>.db` riêng (không dùng chung SQLite giữa các input):
      - Tag `nginx.access` ← `/var/log/shared/nginx/*.access.json.log` (Parser `json_iso`).
      - Tag `app.json` ← `/var/log/shared/app/*.app.json.log` (Parser `json_iso`).
      - Tag `app.multiline` ← `/var/log/shared/app/*.multiline.log` (`multiline.parser py_traceback`).
    - `[FILTER]` (`lua`): gọi `pii_mask.lua` làm sạch đệ quy toàn bộ 4 mẫu PII trên cả 3 tag.
-   - `[OUTPUT]` (`es`): đẩy `nginx.access` vào `nginx-logs-YYYY.MM.DD`, `app.*` vào `app-logs-YYYY.MM.DD`, đặt `Suppress_Type_Name On`, `Retry_Limit False` (giữ log trên đĩa khi ES dừng ở `D05`).
+   - `[OUTPUT]` (`es`): đẩy `nginx.access` vào `nginx-logs-YYYY.MM.DD`, `app.*` vào `app-logs-YYYY.MM.DD`, đặt `Suppress_Type_Name On`, `Retry_Limit False` (giữ log trên đĩa khi ES dừng ở `D05`), `Generate_ID On` (`_id` băm từ nội dung bản ghi → retry không sinh document trùng, giữ chính xác số đếm `400/400` và `20.000`).
 2. **Elasticsearch (`infra/efk/elasticsearch/`):**
    - Cấu hình single-node lab: `discovery.type=single-node`, `xpack.security.enabled=false`, `ingest.geoip.downloader.enabled=false` (chạy offline sạch không gọi internet), `ES_JAVA_OPTS=-Xms512m -Xmx512m`.
    - `nginx-index-template.json` & `app-index-template.json`: `number_of_shards: 1`, `number_of_replicas: 0`, explicit mapping đúng kiểu dữ liệu (`keyword`, `integer`, `float`, `date`, `text`) cho từng trường hợp đồng.

@@ -100,7 +100,7 @@ if mode == "count_es":
     _, txt = fetch_json("http://127.0.0.1:9200/nginx-logs-*/_count", method="POST", body={"query": {"term": {"batch_id": "bench-20k"}}}, timeout=5)
     print(json.loads(txt)["count"])
 elif mode == "count_loki":
-    qs = urllib.parse.urlencode({"query": 'sum(count_over_time({app="nginx"}[30m]))'})
+    qs = urllib.parse.urlencode({"query": 'sum(count_over_time({app="nginx"} |= "bench-20k" | json | batch_id="bench-20k" [30m]))'})
     _, txt = fetch_json(f"http://127.0.0.1:3100/loki/api/v1/query?{qs}", timeout=5)
     res = json.loads(txt)["data"]["result"]
     print(int(float(res[0]["value"][1])) if res else 0)
@@ -204,14 +204,15 @@ try {
         $rawMiB = [math]::Round($rawBytes / (1024 * 1024), 3)
 
         # Stage into shared-logs/.bench-staging then atomic mv into /var/log/shared/nginx/
+        # Distinct bench-*.access.json.log names: still match both collectors' globs but never replace the files nginx holds open
         & docker exec nginx-gateway sh -c 'rm -rf /var/log/shared/.bench-staging && mkdir -p /var/log/shared/.bench-staging'
-        & docker cp "$benchDir/gateway.access.json.log" 'nginx-gateway:/var/log/shared/.bench-staging/gateway.access.json.log'
-        & docker cp "$benchDir/web-1.access.json.log" 'nginx-gateway:/var/log/shared/.bench-staging/web-1.access.json.log'
-        & docker cp "$benchDir/web-2.access.json.log" 'nginx-gateway:/var/log/shared/.bench-staging/web-2.access.json.log'
+        & docker cp "$benchDir/bench-gateway.access.json.log" 'nginx-gateway:/var/log/shared/.bench-staging/bench-gateway.access.json.log'
+        & docker cp "$benchDir/bench-web-1.access.json.log" 'nginx-gateway:/var/log/shared/.bench-staging/bench-web-1.access.json.log'
+        & docker cp "$benchDir/bench-web-2.access.json.log" 'nginx-gateway:/var/log/shared/.bench-staging/bench-web-2.access.json.log'
 
         Write-Host "[benchmark:$prof] Executing atomic mv of 20,000 log lines ($rawMiB MiB)..." -ForegroundColor Cyan
         $ingestSw = [System.Diagnostics.Stopwatch]::StartNew()
-        & docker exec nginx-gateway sh -c 'chmod 0644 /var/log/shared/.bench-staging/*.log && mv -f /var/log/shared/.bench-staging/*.log /var/log/shared/nginx/ && rmdir /var/log/shared/.bench-staging'
+        & docker exec nginx-gateway sh -c 'chmod 0644 /var/log/shared/.bench-staging/*.log && mv /var/log/shared/.bench-staging/*.log /var/log/shared/nginx/ && rmdir /var/log/shared/.bench-staging'
         if ($LASTEXITCODE -ne 0) { throw 'atomic mv failed' }
 
         $peakRamMiB = $idleStats.total_mem_mib

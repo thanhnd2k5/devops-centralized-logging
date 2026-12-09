@@ -80,7 +80,7 @@ try {
         [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $EvidenceDir).Path 'validate-contracts.json'), ($contractJson -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
     }
 
-    Write-Host '[verify-stack] Waiting up to 15s for EFK and Loki ingestion, then asserting D01-D04, D06, NFR-05...' -ForegroundColor Cyan
+    Write-Host '[verify-stack] Waiting up to 20s for EFK and Loki ingestion, then asserting D01-D04, D06, NFR-05...' -ForegroundColor Cyan
 
     $pyAssertScript = @'
 import http.client, json, os, sys, time, urllib.error, urllib.parse, urllib.request
@@ -198,10 +198,11 @@ record(
 )
 
 # 4. D03 - X-Request-ID correlation & slow >= 0.5s
-es_trace = es_count("nginx-logs-*,app-logs-*", {"query": {"term": {"request_id": "demo-trace-crit-01"}}})
-lk_trace = sum(len(s["values"]) for s in loki_range('{log_type=~"nginx_access|app_json"} | json | request_id="demo-trace-crit-01"'))
-es_slow = es_count("nginx-logs-*", {"query": {"bool": {"must": [{"term": {"instance": "nginx-gateway-1"}}, {"range": {"request_time": {"gte": 0.5}}}]}}})
-lk_slow = sum(len(s["values"]) for s in loki_range('{app="nginx", instance="nginx-gateway-1"} | json | request_time >= 0.5'))
+d03_batch = f"{batch_prefix}-d03"
+es_trace = es_count("nginx-logs-*,app-logs-*", {"query": {"bool": {"must": [{"term": {"request_id": "demo-trace-crit-01"}}, {"term": {"batch_id": d03_batch}}]}}})
+lk_trace = sum(len(s["values"]) for s in loki_range(f'{{log_type=~"nginx_access|app_json"}} |= "{d03_batch}" | json | request_id="demo-trace-crit-01" | batch_id="{d03_batch}"'))
+es_slow = es_count("nginx-logs-*", {"query": {"bool": {"must": [{"term": {"instance": "nginx-gateway-1"}}, {"term": {"batch_id": d03_batch}}, {"range": {"request_time": {"gte": 0.5}}}]}}})
+lk_slow = sum(len(s["values"]) for s in loki_range(f'{{app="nginx", instance="nginx-gateway-1"}} |= "{d03_batch}" | json | batch_id="{d03_batch}" | request_time >= 0.5'))
 record("D03_TRACE_AND_SLOW", es_trace >= 2 and lk_trace >= 2 and es_slow >= 3 and lk_slow >= 3, f"es_trace={es_trace} lk_trace={lk_trace} es_slow={es_slow} lk_slow={lk_slow}")
 
 # 5. D04 - Multiline grouping count == 5 on both EFK & Loki

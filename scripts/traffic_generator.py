@@ -433,9 +433,9 @@ def generate_dataset_20k(output_dir: Path, batch_id: str, seed: int) -> dict[str
     start_ts = now - timedelta(seconds=300)
 
     specs = [
-        ("gateway.access.json.log", "nginx-gateway", "nginx-gateway-1", "gateway", 10000),
-        ("web-1.access.json.log", "nginx-web", "nginx-web-1", "upstream", 5000),
-        ("web-2.access.json.log", "nginx-web", "nginx-web-2", "upstream", 5000),
+        ("bench-gateway.access.json.log", "nginx-gateway", "nginx-gateway-1", "gateway", 10000),
+        ("bench-web-1.access.json.log", "nginx-web", "nginx-web-1", "upstream", 5000),
+        ("bench-web-2.access.json.log", "nginx-web", "nginx-web-2", "upstream", 5000),
     ]
 
     routes_2xx_gateway = [
