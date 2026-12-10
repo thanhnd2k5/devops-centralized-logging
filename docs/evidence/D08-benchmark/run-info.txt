@@ -1,6 +1,6 @@
-Run Timestamp: 2026-12-09T14:54:54+07:00
+Run Timestamp: 2026-12-11T01:21:48+07:00
 Profiles: efk (isolated), then loki (isolated)
-Git Commit: 169d1aba96ebc18a278b4cb77c35bcdab7f4ef69
-Command: powershell -ExecutionPolicy Bypass -File scripts/run-benchmark.ps1 -IdleWaitSeconds 30 -QueryIterations 3
+Git Commit: c54855a1f002b76bbd114b6c4530cc07b67210a1
+Command: powershell -ExecutionPolicy Bypass -File scripts/run-benchmark.ps1 -IdleWaitSeconds 30 -QueryIterations 6 -PollMs 200
 Dataset: 20,000 Nginx JSON lines (10,000 gateway + 5,000 web-1 + 5,000 web-2; 80% 2xx / 14% 4xx / 6% 5xx)
 Result: PASS (20,000/20,000 ingested and verified on both EFK and Loki)

@@ -1,27 +1,55 @@
-# D08 — Kết quả Benchmark Định lượng 20.000 dòng log: EFK vs Grafana Loki
+# D08 — Kết quả Benchmark 20.000 dòng log: EFK vs Grafana Loki
 
-- **Dataset chuẩn hóa:** `20.000` dòng Nginx JSON (`16.000` `2xx`, `2.800` `4xx`, `1.200` `5xx`), kích thước thô **9.141 MiB** (EFK run) / **9.141 MiB** (Loki run).
-- **Môi trường đo:** Single-node Docker Desktop (WSL2), mỗi profile chạy cô lập từ volume sạch sau `reset-env.ps1 -PurgeVolumes`, nạp bằng atomic `mv`, flush đĩa trước khi đo dung lượng (`_refresh` + `_forcemerge?max_num_segments=1` cho ES; `POST /flush` cho Loki).
+- **Dataset:** `20.000` dòng Nginx JSON tổng hợp (`16.000` `2xx`, `2.800` `4xx`, `1.200` `5xx`), **9.141 MiB** thô (EFK) / **9.141 MiB** (Loki).
+- **Quy trình:** mỗi profile chạy cô lập từ volume sạch, nạp bằng atomic `mv`; số đếm được poll mỗi ~0.216s (EFK) / ~0.242s (Loki); RAM/CPU lấy từ luồng `docker stats` (~1 Hz) chạy nền; ES `_refresh` + `_forcemerge(1)`, Loki `POST /flush` chờ tới khi hàng đợi rỗng và `chunks/` ổn định.
 
-## 1. Tài nguyên, Tốc độ Ingest & Dung lượng Lưu trữ
+## 1. Tài nguyên (RAM/CPU)
 
-| Chỉ số | Stack A — EFK | Stack B — Grafana Loki | Nhận xét đối chứng |
+| Chỉ số | EFK | Loki | Tỷ lệ EFK/Loki |
 |---|---|---|---|
-| **RAM Idle (MiB)** | `1711.72` | `228.67` | Loki nhẹ hơn `7.49x` khi nhàn rỗi |
-| **RAM Peak khi ingest 20k (MiB)** | `1747.75` | `310.01` | EFK cần heap JVM (ES) + Node.js (Kibana) |
-| **CPU Avg / Peak (%)** | `260.33%` / `505.15%` | `131.29%` / `243.35%` | Tổng %CPU cộng dồn các container trong profile |
-| **Thời gian Ingest 20k (s)** | `6.279s` | `6.218s` | Thời gian đến khi API đếm đủ `20.000/20.000` |
-| **Throughput Ingest (dòng/giây)** | `3185.2` | `3216.5` | Tốc độ đọc + parse + mask + ghi kho lưu trữ |
-| **Dung lượng Volume sau flush (MiB)** | `7.867` (`0.861x` thô) | `10.086` (`1.103x` thô) | Tổng kích thước `es-data` vs `loki-data` |
-| **Chỉ phần Index / Chunks (MiB)** | `2.325` (`0.254x` thô) | `0.41` (`0.045x` thô) | `nginx-logs-*` store.size vs `/loki/chunks` |
+| **RAM idle — pipeline** (storage + collector) | `1121.05` MiB | `85.15` MiB | 13.17x |
+| RAM idle — giao diện (Kibana / Grafana) | `581.3` MiB | `80.72` MiB | 7.20x |
+| RAM idle — toàn profile | `1751.13` MiB | `229.67` MiB | 7.62x |
+| **RAM peak khi ingest — pipeline** | `1168.92` MiB | `165.73` MiB | 7.05x |
+| RAM peak — toàn profile | `1800.58` MiB | `309.95` MiB | 5.81x |
+| CPU avg / peak (tổng các container) | `143.6%` / `519.42%` | `123.1%` / `311.12%` | — |
+| Số mẫu `docker stats` trong cửa sổ đo | `6` | `8` | — |
 
-## 2. Độ trễ Truy vấn Q1–Q4 (Trung vị 3 lượt, ms)
+## 2. Thời gian đến khi truy vấn được (time-to-queryable)
 
-> *Lưu ý cột Hits:* Elasticsearch báo tổng số document khớp (`hits.total.value`) bất kể `size=100`, còn Loki `query_range` báo số dòng trả về theo `limit=100` (`Q1`, `Q3`).
+| Chỉ số | EFK | Loki |
+|---|---|---|
+| Bản ghi đầu tiên truy vấn được | `2.813s` | `1.066s` |
+| Đủ `20.000/20.000` | `2.813s` | `4.835s` |
+| Quy đổi (dòng/giây) | `7109.3` | `4136.1` |
+| Độ phân giải phép đo | `±0.216s` | `±0.242s` |
 
-| Query | Mô tả | EFK Median (ms) | EFK Runs (ms) | Total Matched (EFK) | Loki Median (ms) | Loki Runs (ms) | Returned (Loki) |
+## 3. Dung lượng lưu trữ
+
+| Chỉ số | EFK | Loki |
+|---|---|---|
+| **Dữ liệu so sánh được** | `3.126` MiB (`0.342x` thô) | `0.408` MiB (`0.045x` thô) |
+| Định nghĩa | `store.size` của `nginx-logs-*` sau forcemerge (index + doc values + `_source`) | `loki-data` trừ `wal/` (chunks nén + index TSDB) |
+| Toàn bộ volume | `8.686` MiB | `10.081` MiB (trong đó WAL `9.674` MiB) |
+
+- **Chi phí `Generate_ID`:** cùng 20.000 document nếu dùng `_id` tự sinh của ES chỉ chiếm `2.556` MiB; `_id` dạng băm nội dung (để retry không tạo bản trùng) làm index lớn hơn **22.3%**. Đây là đánh đổi có chủ đích (độ tin cậy > dung lượng).
+- **WAL của Loki** là bản ghi chưa nén để phục hồi khi restart, không phải dữ liệu lưu trữ lâu dài, nên không tính vào cột so sánh.
+
+## 4. Độ trễ truy vấn (ms) — 6 lượt/query: 1 lượt cold + 5 lượt warm
+
+> Elasticsearch báo tổng số khớp (`hits.total`); Loki `query_range` báo số dòng trả về, bị chặn bởi `limit` (`Q1`, `Q3`).
+
+| Query | Mô tả | EFK cold | EFK warm (trung vị) | Hits EFK | Loki cold | Loki warm (trung vị) | Returned Loki |
 |---|---|---|---|---|---|---|---|
-| `Q1` | 100 lỗi `5xx` mới nhất | `33.08` | `[86.19, 32.87, 33.08]` | `1200` | `30.54` | `[154.87, 30.54, 29.25]` | `100` |
-| `Q2` | Tổng hợp theo `instance` | `20.66` | `[19.15, 36.95, 20.66]` | `20000` | `68.15` | `[156.79, 68.15, 48.26]` | `20000` |
-| `Q3` | Tìm URI `/api/orders/crash` | `27.02` | `[42.39, 27.02, 26.33]` | `146` | `33.94` | `[33.94, 42.48, 33.86]` | `100` |
-| `Q4` | Tìm `request_id=bench-target-0001` | `18.36` | `[18.36, 21.24, 17.99]` | `1` | `33.39` | `[63.04, 33.39, 33.26]` | `1` |
+| `Q1` | 100 lỗi `5xx` mới nhất | `33.34` | `19.7` | `1200` | `28.14` | `24.28` | `100` |
+| `Q2` | Tổng hợp theo `instance` | `26.48` | `14.74` | `20000` | `51.79` | `51.82` | `20000` |
+| `Q3` | Tìm URI `/api/orders/crash` | `22.31` | `17.6` | `146` | `38.81` | `34.34` | `100` |
+| `Q4` | Tìm `request_id=bench-target-0001` | `10.42` | `10.52` | `1` | `34.63` | `41.26` | `1` |
+
+## 5. Giới hạn khi diễn giải (bắt buộc nêu trong báo cáo)
+
+1. **Quy mô 20.000 dòng là nhỏ.** Thời gian đến khi truy vấn được bao gồm các độ trễ cố định của pipeline (Fluent Bit `Flush 1`, ES `refresh_interval 1s`, Alloy gom batch ~1s), nên con số dòng/giây **không phải năng lực ingest tối đa** của từng stack.
+2. **Dữ liệu tổng hợp có độ lặp cao** (ít URI, user-agent, IP lặp vòng) nên tỷ lệ nén của **cả hai** stack tốt hơn log thực tế.
+3. **CPU/RAM lấy mẫu ~1 Hz**; với cửa sổ đo vài giây, CPU trung bình chỉ mang tính định hướng.
+4. **Độ trễ truy vấn** ở quy mô này chỉ vài chục ms và bị chi phối bởi overhead HTTP; lượt warm được hưởng cache. Không nên suy ra tỷ lệ tốc độ cho dữ liệu lớn.
+5. Môi trường single-node Docker Desktop; xem cấu hình máy đo tại `docs/evidence/D00-env/`.

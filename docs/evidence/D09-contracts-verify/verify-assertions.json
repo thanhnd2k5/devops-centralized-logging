@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "batch_prefix": "verify-20261209144857",
+  "batch_prefix": "verify-20261211012242",
   "checks": [
     {
       "check": "HEALTH_PROVISIONING",
@@ -30,12 +30,12 @@
     {
       "check": "D06_PII_MASKING",
       "status": "PASS",
-      "detail": "es_raw={'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0} lk_raw={'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0} es_redacted={'[REDACTED_EMAIL]': 8, '[REDACTED_PHONE]': 8, '[REDACTED_CARD]': 10, '[REDACTED_TOKEN]': 7} lk_redacted={'[REDACTED_EMAIL]': 38, '[REDACTED_PHONE]': 38, '[REDACTED_CARD]': 45, '[REDACTED_TOKEN]': 29}"
+      "detail": "es_raw={'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0} lk_raw={'nguyenvana.test@example.com': 0, '0987654321': 0, '4532-1111-2222-3333': 0, 'secretDemoToken123': 0} es_redacted={'[REDACTED_EMAIL]': 8, '[REDACTED_PHONE]': 8, '[REDACTED_CARD]': 10, '[REDACTED_TOKEN]': 7} lk_redacted={'[REDACTED_EMAIL]': 8, '[REDACTED_PHONE]': 8, '[REDACTED_CARD]': 10, '[REDACTED_TOKEN]': 7}"
     },
     {
       "check": "NFR05_LOKI_LABELS",
       "status": "PASS",
-      "detail": "labels=['app', 'instance', 'level', 'log_type', 'service', 'service_name', 'status_class']"
+      "detail": "labels=['app', 'instance', 'level', 'log_type', 'service', 'status_class'] extra=[]"
     }
   ]
 }

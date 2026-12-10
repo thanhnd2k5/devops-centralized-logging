@@ -1,178 +1,1216 @@
 {
-    "efk":  {
-                "idle_containers":  {
-                                        "order-service":  {
-                                                              "cpu":  0.01,
-                                                              "mem_mib":  16.09
-                                                          },
-                                        "elasticsearch":  {
-                                                              "cpu":  14.89,
-                                                              "mem_mib":  1139.71
-                                                          },
-                                        "kibana":  {
-                                                       "cpu":  7.72,
-                                                       "mem_mib":  519.1
-                                                   },
-                                        "nginx-gateway":  {
-                                                              "cpu":  0,
-                                                              "mem_mib":  10.44
-                                                          },
-                                        "nginx-web-1":  {
-                                                            "cpu":  3.06,
-                                                            "mem_mib":  10.36
-                                                        },
-                                        "nginx-web-2":  {
-                                                            "cpu":  0,
-                                                            "mem_mib":  10.4
-                                                        },
-                                        "fluent-bit":  {
-                                                           "cpu":  0.12,
-                                                           "mem_mib":  5.61
-                                                       }
-                                    },
-                "idle_ram_mib":  1711.72,
-                "raw_bytes":  9585227,
-                "avg_cpu_pct":  260.33,
-                "disk_mib":  7.867,
-                "raw_mib":  9.141,
-                "idle_cpu_pct":  25.8,
-                "disk_bytes":  8248645,
-                "ingest_sec":  6.279,
-                "store_bytes":  2437849,
-                "store_ratio":  0.254,
-                "queries":  {
-                                "Q1":  {
-                                           "runs_ms":  [
-                                                           86.19,
-                                                           32.87,
-                                                           33.08
-                                                       ],
-                                           "median_ms":  33.08,
-                                           "hits":  1200
-                                       },
-                                "Q2":  {
-                                           "runs_ms":  [
-                                                           19.15,
-                                                           36.95,
-                                                           20.66
-                                                       ],
-                                           "median_ms":  20.66,
-                                           "hits":  20000
-                                       },
-                                "Q3":  {
-                                           "runs_ms":  [
-                                                           42.39,
-                                                           27.02,
-                                                           26.33
-                                                       ],
-                                           "median_ms":  27.02,
-                                           "hits":  146
-                                       },
-                                "Q4":  {
-                                           "runs_ms":  [
-                                                           18.36,
-                                                           21.24,
-                                                           17.99
-                                                       ],
-                                           "median_ms":  18.36,
-                                           "hits":  1
-                                       }
-                            },
-                "throughput_lps":  3185.2,
-                "storage_note":  "es-data walk bytes (volume=devops-centralized-logging_es-data, index store.size=2437849 B after forcemerge=1)",
-                "store_mib":  2.325,
-                "disk_ratio":  0.861,
-                "peak_cpu_pct":  505.15,
-                "peak_ram_mib":  1747.75
+  "efk": {
+    "stack": "efk",
+    "dataset": {
+      "lines": 20000,
+      "raw_bytes": 9585227,
+      "raw_mib": 9.141,
+      "batch": "bench-20k"
+    },
+    "idle": {
+      "frames": 5,
+      "total_mem_mib": 1751.13,
+      "total_cpu_pct": 15.58,
+      "by_role": {
+        "storage": {
+          "mem_mib": 1115.14,
+          "cpu": 11.02
+        },
+        "collector": {
+          "mem_mib": 5.91,
+          "cpu": 0.08
+        },
+        "ui": {
+          "mem_mib": 581.3,
+          "cpu": 3.56
+        },
+        "alerting": {
+          "mem_mib": 0.0,
+          "cpu": 0.0
+        },
+        "workload": {
+          "mem_mib": 49.08,
+          "cpu": 0.01
+        }
+      },
+      "containers": {
+        "elasticsearch": {
+          "mem_mib": 1115.14,
+          "cpu": 11.02
+        },
+        "kibana": {
+          "mem_mib": 581.3,
+          "cpu": 3.56
+        },
+        "fluent-bit": {
+          "mem_mib": 5.91,
+          "cpu": 0.08
+        },
+        "nginx-gateway": {
+          "mem_mib": 10.45,
+          "cpu": 0.0
+        },
+        "nginx-web-1": {
+          "mem_mib": 10.49,
+          "cpu": 0.0
+        },
+        "nginx-web-2": {
+          "mem_mib": 10.49,
+          "cpu": 0.0
+        },
+        "order-service": {
+          "mem_mib": 17.65,
+          "cpu": 0.01
+        }
+      }
+    },
+    "ingest": {
+      "ingest_sec": 2.813,
+      "first_visible_sec": 2.813,
+      "throughput_lps": 7109.3,
+      "poll_interval_ms": 200,
+      "resolution_sec": 0.216,
+      "polls": 13,
+      "mv_sec": 0.114,
+      "stats_frames_in_window": 6,
+      "stats_window_sec": 5.813,
+      "peak_ram_mib": 1800.58,
+      "peak_cpu_pct": 519.42,
+      "avg_cpu_pct": 143.6,
+      "peak_ram_by_role_mib": {
+        "storage": 1135.62,
+        "collector": 33.3,
+        "ui": 582.6,
+        "alerting": 0.0,
+        "workload": 49.09
+      },
+      "peak_cpu_by_role_pct": {
+        "storage": 491.48,
+        "collector": 89.14,
+        "ui": 10.27,
+        "alerting": 0.0,
+        "workload": 14.67
+      },
+      "frames": [
+        {
+          "t": 0.069,
+          "total_mem_mib": 1751.81,
+          "total_cpu_pct": 3.32,
+          "by_role": {
+            "storage": {
+              "mem_mib": 1115.14,
+              "cpu": 3.26
             },
-    "loki":  {
-                 "idle_containers":  {
-                                         "order-service":  {
-                                                               "cpu":  0.01,
-                                                               "mem_mib":  16.09
-                                                           },
-                                         "alloy":  {
-                                                       "cpu":  0.44,
-                                                       "mem_mib":  36.68
-                                                   },
-                                         "nginx-gateway":  {
-                                                               "cpu":  3.13,
-                                                               "mem_mib":  10.4
-                                                           },
-                                         "nginx-web-1":  {
-                                                             "cpu":  0,
-                                                             "mem_mib":  10.4
-                                                         },
-                                         "grafana":  {
-                                                         "cpu":  0.27,
-                                                         "mem_mib":  82.09
-                                                     },
-                                         "nginx-web-2":  {
-                                                             "cpu":  0,
-                                                             "mem_mib":  10.51
-                                                         },
-                                         "alert-webhook":  {
-                                                               "cpu":  10.04,
-                                                               "mem_mib":  14.62
-                                                           },
-                                         "loki":  {
-                                                      "cpu":  0.6,
-                                                      "mem_mib":  47.88
-                                                  }
-                                     },
-                 "idle_ram_mib":  228.67,
-                 "raw_bytes":  9585227,
-                 "avg_cpu_pct":  131.29,
-                 "disk_mib":  10.086,
-                 "raw_mib":  9.141,
-                 "idle_cpu_pct":  14.49,
-                 "disk_bytes":  10576194,
-                 "ingest_sec":  6.218,
-                 "store_bytes":  429507,
-                 "store_ratio":  0.045,
-                 "queries":  {
-                                 "Q1":  {
-                                            "runs_ms":  [
-                                                            154.87,
-                                                            30.54,
-                                                            29.25
-                                                        ],
-                                            "median_ms":  30.54,
-                                            "hits":  100
-                                        },
-                                 "Q2":  {
-                                            "runs_ms":  [
-                                                            156.79,
-                                                            68.15,
-                                                            48.26
-                                                        ],
-                                            "median_ms":  68.15,
-                                            "hits":  20000
-                                        },
-                                 "Q3":  {
-                                            "runs_ms":  [
-                                                            33.94,
-                                                            42.48,
-                                                            33.86
-                                                        ],
-                                            "median_ms":  33.94,
-                                            "hits":  100
-                                        },
-                                 "Q4":  {
-                                            "runs_ms":  [
-                                                            63.04,
-                                                            33.39,
-                                                            33.26
-                                                        ],
-                                            "median_ms":  33.39,
-                                            "hits":  1
-                                        }
-                             },
-                 "throughput_lps":  3216.5,
-                 "storage_note":  "loki-data walk bytes (volume=devops-centralized-logging_loki-data, chunks=429507 B after POST /flush)",
-                 "store_mib":  0.41,
-                 "disk_ratio":  1.103,
-                 "peak_cpu_pct":  243.35,
-                 "peak_ram_mib":  310.01
-             }
+            "collector": {
+              "mem_mib": 5.91,
+              "cpu": 0.0
+            },
+            "ui": {
+              "mem_mib": 581.7,
+              "cpu": 0.05
+            },
+            "alerting": {
+              "mem_mib": 0.0,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.06,
+              "cpu": 0.01
+            }
+          },
+          "containers": {
+            "elasticsearch": {
+              "cpu": 3.26,
+              "mem_mib": 1115.14
+            },
+            "kibana": {
+              "cpu": 0.05,
+              "mem_mib": 581.7
+            },
+            "fluent-bit": {
+              "cpu": 0.0,
+              "mem_mib": 5.91
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.44
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.65
+            }
+          }
+        },
+        {
+          "t": 1.068,
+          "total_mem_mib": 1752.83,
+          "total_cpu_pct": 56.63,
+          "by_role": {
+            "storage": {
+              "mem_mib": 1115.14,
+              "cpu": 8.92
+            },
+            "collector": {
+              "mem_mib": 6.6,
+              "cpu": 28.78
+            },
+            "ui": {
+              "mem_mib": 582.0,
+              "cpu": 10.27
+            },
+            "alerting": {
+              "mem_mib": 0.0,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.09,
+              "cpu": 8.66
+            }
+          },
+          "containers": {
+            "elasticsearch": {
+              "cpu": 8.92,
+              "mem_mib": 1115.14
+            },
+            "kibana": {
+              "cpu": 10.27,
+              "mem_mib": 582.0
+            },
+            "fluent-bit": {
+              "cpu": 28.78,
+              "mem_mib": 6.6
+            },
+            "nginx-gateway": {
+              "cpu": 2.66,
+              "mem_mib": 10.45
+            },
+            "nginx-web-1": {
+              "cpu": 3.08,
+              "mem_mib": 10.49
+            },
+            "nginx-web-2": {
+              "cpu": 2.91,
+              "mem_mib": 10.5
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.65
+            }
+          }
+        },
+        {
+          "t": 2.068,
+          "total_mem_mib": 1774.98,
+          "total_cpu_pct": 204.39,
+          "by_role": {
+            "storage": {
+              "mem_mib": 1119.23,
+              "cpu": 107.67
+            },
+            "collector": {
+              "mem_mib": 24.57,
+              "cpu": 89.14
+            },
+            "ui": {
+              "mem_mib": 582.1,
+              "cpu": 4.65
+            },
+            "alerting": {
+              "mem_mib": 0.0,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.08,
+              "cpu": 2.93
+            }
+          },
+          "containers": {
+            "elasticsearch": {
+              "cpu": 107.67,
+              "mem_mib": 1119.23
+            },
+            "kibana": {
+              "cpu": 4.65,
+              "mem_mib": 582.1
+            },
+            "fluent-bit": {
+              "cpu": 89.14,
+              "mem_mib": 24.57
+            },
+            "nginx-gateway": {
+              "cpu": 2.92,
+              "mem_mib": 10.46
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.65
+            }
+          }
+        },
+        {
+          "t": 3.068,
+          "total_mem_mib": 1800.29,
+          "total_cpu_pct": 519.42,
+          "by_role": {
+            "storage": {
+              "mem_mib": 1135.62,
+              "cpu": 491.48
+            },
+            "collector": {
+              "mem_mib": 33.3,
+              "cpu": 5.72
+            },
+            "ui": {
+              "mem_mib": 582.3,
+              "cpu": 7.55
+            },
+            "alerting": {
+              "mem_mib": 0.0,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.07,
+              "cpu": 14.67
+            }
+          },
+          "containers": {
+            "elasticsearch": {
+              "cpu": 491.48,
+              "mem_mib": 1135.62
+            },
+            "kibana": {
+              "cpu": 7.55,
+              "mem_mib": 582.3
+            },
+            "fluent-bit": {
+              "cpu": 5.72,
+              "mem_mib": 33.3
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.46
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "order-service": {
+              "cpu": 14.67,
+              "mem_mib": 17.64
+            }
+          }
+        },
+        {
+          "t": 4.068,
+          "total_mem_mib": 1800.58,
+          "total_cpu_pct": 63.73,
+          "by_role": {
+            "storage": {
+              "mem_mib": 1135.62,
+              "cpu": 58.01
+            },
+            "collector": {
+              "mem_mib": 33.29,
+              "cpu": 0.07
+            },
+            "ui": {
+              "mem_mib": 582.6,
+              "cpu": 5.64
+            },
+            "alerting": {
+              "mem_mib": 0.0,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.07,
+              "cpu": 0.01
+            }
+          },
+          "containers": {
+            "elasticsearch": {
+              "cpu": 58.01,
+              "mem_mib": 1135.62
+            },
+            "kibana": {
+              "cpu": 5.64,
+              "mem_mib": 582.6
+            },
+            "fluent-bit": {
+              "cpu": 0.07,
+              "mem_mib": 33.29
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.46
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.64
+            }
+          }
+        },
+        {
+          "t": 5.068,
+          "total_mem_mib": 1800.58,
+          "total_cpu_pct": 14.14,
+          "by_role": {
+            "storage": {
+              "mem_mib": 1135.62,
+              "cpu": 9.58
+            },
+            "collector": {
+              "mem_mib": 33.29,
+              "cpu": 0.1
+            },
+            "ui": {
+              "mem_mib": 582.6,
+              "cpu": 4.44
+            },
+            "alerting": {
+              "mem_mib": 0.0,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.07,
+              "cpu": 0.02
+            }
+          },
+          "containers": {
+            "elasticsearch": {
+              "cpu": 9.58,
+              "mem_mib": 1135.62
+            },
+            "kibana": {
+              "cpu": 4.44,
+              "mem_mib": 582.6
+            },
+            "fluent-bit": {
+              "cpu": 0.1,
+              "mem_mib": 33.29
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.46
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "order-service": {
+              "cpu": 0.02,
+              "mem_mib": 17.64
+            }
+          }
+        }
+      ]
+    },
+    "storage": {
+      "auto_id_reference_bytes": 2679642,
+      "auto_id_reference_def": "same 20k docs reindexed with ES auto-generated _id (forcemerge=1), to show the size cost of Fluent Bit Generate_ID (content-hash _id)",
+      "volume_total_bytes": 9107953,
+      "volume_breakdown_bytes": {
+        "_state": 314779,
+        "indices": 8792969,
+        "node.lock": 0,
+        "nodes": 115,
+        "snapshot_cache": 90
+      },
+      "comparable_bytes": 3277689,
+      "comparable_def": "ES nginx-logs-* store.size (inverted index + doc values + _source) after forcemerge=1",
+      "indices": [
+        {
+          "index": "nginx-logs-2026.12.10",
+          "docs.count": "20000",
+          "store.size": "3277689"
+        }
+      ],
+      "flush_wait_sec": 0.0,
+      "volume_ratio_vs_raw": 0.95,
+      "comparable_ratio_vs_raw": 0.342
+    },
+    "queries": {
+      "Q1": {
+        "runs_ms": [
+          33.34,
+          20.55,
+          19.7,
+          17.98,
+          28.93,
+          16.82
+        ],
+        "cold_ms": 33.34,
+        "warm_median_ms": 19.7,
+        "warm_min_ms": 16.82,
+        "warm_max_ms": 28.93,
+        "median_ms": 20.12,
+        "hits": 1200
+      },
+      "Q2": {
+        "runs_ms": [
+          26.48,
+          14.74,
+          13.13,
+          31.69,
+          12.47,
+          35.01
+        ],
+        "cold_ms": 26.48,
+        "warm_median_ms": 14.74,
+        "warm_min_ms": 12.47,
+        "warm_max_ms": 35.01,
+        "median_ms": 20.61,
+        "hits": 20000
+      },
+      "Q3": {
+        "runs_ms": [
+          22.31,
+          15.27,
+          24.3,
+          13.11,
+          17.6,
+          19.35
+        ],
+        "cold_ms": 22.31,
+        "warm_median_ms": 17.6,
+        "warm_min_ms": 13.11,
+        "warm_max_ms": 24.3,
+        "median_ms": 18.48,
+        "hits": 146
+      },
+      "Q4": {
+        "runs_ms": [
+          10.42,
+          10.2,
+          35.02,
+          10.52,
+          19.06,
+          9.27
+        ],
+        "cold_ms": 10.42,
+        "warm_median_ms": 10.52,
+        "warm_min_ms": 9.27,
+        "warm_max_ms": 35.02,
+        "median_ms": 10.47,
+        "hits": 1
+      }
+    },
+    "params": {
+      "idle_wait": 30.0,
+      "idle_sample": 6,
+      "iterations": 6,
+      "poll_ms": 200,
+      "tail": 3
+    }
+  },
+  "loki": {
+    "stack": "loki",
+    "dataset": {
+      "lines": 20000,
+      "raw_bytes": 9585227,
+      "raw_mib": 9.141,
+      "batch": "bench-20k"
+    },
+    "idle": {
+      "frames": 5,
+      "total_mem_mib": 229.67,
+      "total_cpu_pct": 1.29,
+      "by_role": {
+        "storage": {
+          "mem_mib": 46.95,
+          "cpu": 0.49
+        },
+        "collector": {
+          "mem_mib": 38.2,
+          "cpu": 0.49
+        },
+        "ui": {
+          "mem_mib": 80.72,
+          "cpu": 0.2
+        },
+        "alerting": {
+          "mem_mib": 14.62,
+          "cpu": 0.02
+        },
+        "workload": {
+          "mem_mib": 49.0,
+          "cpu": 0.01
+        }
+      },
+      "containers": {
+        "loki": {
+          "mem_mib": 46.95,
+          "cpu": 0.49
+        },
+        "alloy": {
+          "mem_mib": 38.2,
+          "cpu": 0.49
+        },
+        "grafana": {
+          "mem_mib": 80.72,
+          "cpu": 0.2
+        },
+        "alert-webhook": {
+          "mem_mib": 14.62,
+          "cpu": 0.02
+        },
+        "nginx-gateway": {
+          "mem_mib": 10.42,
+          "cpu": 0.0
+        },
+        "nginx-web-1": {
+          "mem_mib": 10.43,
+          "cpu": 0.0
+        },
+        "nginx-web-2": {
+          "mem_mib": 10.49,
+          "cpu": 0.0
+        },
+        "order-service": {
+          "mem_mib": 17.66,
+          "cpu": 0.01
+        }
+      }
+    },
+    "ingest": {
+      "ingest_sec": 4.835,
+      "first_visible_sec": 1.066,
+      "throughput_lps": 4136.1,
+      "poll_interval_ms": 200,
+      "resolution_sec": 0.242,
+      "polls": 20,
+      "mv_sec": 0.114,
+      "stats_frames_in_window": 8,
+      "stats_window_sec": 7.835,
+      "peak_ram_mib": 309.95,
+      "peak_cpu_pct": 311.12,
+      "avg_cpu_pct": 123.1,
+      "peak_ram_by_role_mib": {
+        "storage": 101.9,
+        "collector": 63.83,
+        "ui": 81.02,
+        "alerting": 14.75,
+        "workload": 49.32
+      },
+      "peak_cpu_by_role_pct": {
+        "storage": 39.48,
+        "collector": 269.23,
+        "ui": 3.29,
+        "alerting": 13.62,
+        "workload": 12.12
+      },
+      "frames": [
+        {
+          "t": 0.071,
+          "total_mem_mib": 234.07,
+          "total_cpu_pct": 0.65,
+          "by_role": {
+            "storage": {
+              "mem_mib": 51.17,
+              "cpu": 0.0
+            },
+            "collector": {
+              "mem_mib": 38.19,
+              "cpu": 0.64
+            },
+            "ui": {
+              "mem_mib": 81.02,
+              "cpu": 0.01
+            },
+            "alerting": {
+              "mem_mib": 14.62,
+              "cpu": 0.0
+            },
+            "workload": {
+              "mem_mib": 49.07,
+              "cpu": 0.0
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 0.0,
+              "mem_mib": 51.17
+            },
+            "alloy": {
+              "cpu": 0.64,
+              "mem_mib": 38.19
+            },
+            "grafana": {
+              "cpu": 0.01,
+              "mem_mib": 81.02
+            },
+            "alert-webhook": {
+              "cpu": 0.0,
+              "mem_mib": 14.62
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "order-service": {
+              "cpu": 0.0,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 1.071,
+          "total_mem_mib": 240.87,
+          "total_cpu_pct": 12.15,
+          "by_role": {
+            "storage": {
+              "mem_mib": 58.2,
+              "cpu": 4.86
+            },
+            "collector": {
+              "mem_mib": 38.19,
+              "cpu": 0.53
+            },
+            "ui": {
+              "mem_mib": 80.77,
+              "cpu": 0.22
+            },
+            "alerting": {
+              "mem_mib": 14.62,
+              "cpu": 0.01
+            },
+            "workload": {
+              "mem_mib": 49.09,
+              "cpu": 6.53
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 4.86,
+              "mem_mib": 58.2
+            },
+            "alloy": {
+              "cpu": 0.53,
+              "mem_mib": 38.19
+            },
+            "grafana": {
+              "cpu": 0.22,
+              "mem_mib": 80.77
+            },
+            "alert-webhook": {
+              "cpu": 0.01,
+              "mem_mib": 14.62
+            },
+            "nginx-gateway": {
+              "cpu": 3.0,
+              "mem_mib": 10.48
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 3.51,
+              "mem_mib": 10.52
+            },
+            "order-service": {
+              "cpu": 0.02,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 2.072,
+          "total_mem_mib": 278.2,
+          "total_cpu_pct": 268.55,
+          "by_role": {
+            "storage": {
+              "mem_mib": 74.56,
+              "cpu": 18.72
+            },
+            "collector": {
+              "mem_mib": 59.17,
+              "cpu": 240.19
+            },
+            "ui": {
+              "mem_mib": 80.77,
+              "cpu": 3.29
+            },
+            "alerting": {
+              "mem_mib": 14.62,
+              "cpu": 0.02
+            },
+            "workload": {
+              "mem_mib": 49.08,
+              "cpu": 6.33
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 18.72,
+              "mem_mib": 74.56
+            },
+            "alloy": {
+              "cpu": 240.19,
+              "mem_mib": 59.17
+            },
+            "grafana": {
+              "cpu": 3.29,
+              "mem_mib": 80.77
+            },
+            "alert-webhook": {
+              "cpu": 0.02,
+              "mem_mib": 14.62
+            },
+            "nginx-gateway": {
+              "cpu": 3.25,
+              "mem_mib": 10.5
+            },
+            "nginx-web-1": {
+              "cpu": 3.07,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 3.071,
+          "total_mem_mib": 303.29,
+          "total_cpu_pct": 311.12,
+          "by_role": {
+            "storage": {
+              "mem_mib": 96.32,
+              "cpu": 26.34
+            },
+            "collector": {
+              "mem_mib": 62.39,
+              "cpu": 258.85
+            },
+            "ui": {
+              "mem_mib": 80.77,
+              "cpu": 0.19
+            },
+            "alerting": {
+              "mem_mib": 14.75,
+              "cpu": 13.62
+            },
+            "workload": {
+              "mem_mib": 49.06,
+              "cpu": 12.12
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 26.34,
+              "mem_mib": 96.32
+            },
+            "alloy": {
+              "cpu": 258.85,
+              "mem_mib": 62.39
+            },
+            "grafana": {
+              "cpu": 0.19,
+              "mem_mib": 80.77
+            },
+            "alert-webhook": {
+              "cpu": 13.62,
+              "mem_mib": 14.75
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "order-service": {
+              "cpu": 12.12,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 4.071,
+          "total_mem_mib": 307.61,
+          "total_cpu_pct": 308.94,
+          "by_role": {
+            "storage": {
+              "mem_mib": 99.32,
+              "cpu": 39.48
+            },
+            "collector": {
+              "mem_mib": 63.83,
+              "cpu": 269.23
+            },
+            "ui": {
+              "mem_mib": 80.77,
+              "cpu": 0.2
+            },
+            "alerting": {
+              "mem_mib": 14.63,
+              "cpu": 0.01
+            },
+            "workload": {
+              "mem_mib": 49.06,
+              "cpu": 0.02
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 39.48,
+              "mem_mib": 99.32
+            },
+            "alloy": {
+              "cpu": 269.23,
+              "mem_mib": 63.83
+            },
+            "grafana": {
+              "cpu": 0.2,
+              "mem_mib": 80.77
+            },
+            "alert-webhook": {
+              "cpu": 0.01,
+              "mem_mib": 14.63
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "order-service": {
+              "cpu": 0.02,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 5.071,
+          "total_mem_mib": 309.51,
+          "total_cpu_pct": 54.91,
+          "by_role": {
+            "storage": {
+              "mem_mib": 101.7,
+              "cpu": 29.84
+            },
+            "collector": {
+              "mem_mib": 63.35,
+              "cpu": 24.85
+            },
+            "ui": {
+              "mem_mib": 80.77,
+              "cpu": 0.19
+            },
+            "alerting": {
+              "mem_mib": 14.63,
+              "cpu": 0.01
+            },
+            "workload": {
+              "mem_mib": 49.06,
+              "cpu": 0.02
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 29.84,
+              "mem_mib": 101.7
+            },
+            "alloy": {
+              "cpu": 24.85,
+              "mem_mib": 63.35
+            },
+            "grafana": {
+              "cpu": 0.19,
+              "mem_mib": 80.77
+            },
+            "alert-webhook": {
+              "cpu": 0.01,
+              "mem_mib": 14.63
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "order-service": {
+              "cpu": 0.02,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 6.071,
+          "total_mem_mib": 309.95,
+          "total_cpu_pct": 12.72,
+          "by_role": {
+            "storage": {
+              "mem_mib": 101.9,
+              "cpu": 8.52
+            },
+            "collector": {
+              "mem_mib": 63.33,
+              "cpu": 1.05
+            },
+            "ui": {
+              "mem_mib": 80.77,
+              "cpu": 0.14
+            },
+            "alerting": {
+              "mem_mib": 14.63,
+              "cpu": 0.02
+            },
+            "workload": {
+              "mem_mib": 49.32,
+              "cpu": 2.99
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 8.52,
+              "mem_mib": 101.9
+            },
+            "alloy": {
+              "cpu": 1.05,
+              "mem_mib": 63.33
+            },
+            "grafana": {
+              "cpu": 0.14,
+              "mem_mib": 80.77
+            },
+            "alert-webhook": {
+              "cpu": 0.02,
+              "mem_mib": 14.63
+            },
+            "nginx-gateway": {
+              "cpu": 0.0,
+              "mem_mib": 10.48
+            },
+            "nginx-web-1": {
+              "cpu": 0.0,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 2.98,
+              "mem_mib": 10.75
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.66
+            }
+          }
+        },
+        {
+          "t": 7.071,
+          "total_mem_mib": 309.27,
+          "total_cpu_pct": 15.74,
+          "by_role": {
+            "storage": {
+              "mem_mib": 101.2,
+              "cpu": 3.06
+            },
+            "collector": {
+              "mem_mib": 63.57,
+              "cpu": 3.76
+            },
+            "ui": {
+              "mem_mib": 80.79,
+              "cpu": 3.15
+            },
+            "alerting": {
+              "mem_mib": 14.63,
+              "cpu": 0.01
+            },
+            "workload": {
+              "mem_mib": 49.08,
+              "cpu": 5.76
+            }
+          },
+          "containers": {
+            "loki": {
+              "cpu": 3.06,
+              "mem_mib": 101.2
+            },
+            "alloy": {
+              "cpu": 3.76,
+              "mem_mib": 63.57
+            },
+            "grafana": {
+              "cpu": 3.15,
+              "mem_mib": 80.79
+            },
+            "alert-webhook": {
+              "cpu": 0.01,
+              "mem_mib": 14.63
+            },
+            "nginx-gateway": {
+              "cpu": 2.9,
+              "mem_mib": 10.5
+            },
+            "nginx-web-1": {
+              "cpu": 2.85,
+              "mem_mib": 10.43
+            },
+            "nginx-web-2": {
+              "cpu": 0.0,
+              "mem_mib": 10.49
+            },
+            "order-service": {
+              "cpu": 0.01,
+              "mem_mib": 17.66
+            }
+          }
+        }
+      ]
+    },
+    "storage": {
+      "volume_total_bytes": 10571103,
+      "volume_breakdown_bytes": {
+        "chunks": 425981,
+        "compactor": 0,
+        "rules": 0,
+        "rules-temp": 0,
+        "tsdb-shipper-active": 1679,
+        "tsdb-shipper-cache": 0,
+        "wal": 10143443
+      },
+      "comparable_bytes": 427660,
+      "comparable_def": "loki-data excluding wal/ (chunks + TSDB index + small metadata) after POST /flush settled",
+      "chunks_bytes": 425981,
+      "flush_wait_sec": 4.376,
+      "volume_ratio_vs_raw": 1.103,
+      "comparable_ratio_vs_raw": 0.045
+    },
+    "queries": {
+      "Q1": {
+        "runs_ms": [
+          28.14,
+          28.94,
+          24.32,
+          23.52,
+          24.28,
+          19.43
+        ],
+        "cold_ms": 28.14,
+        "warm_median_ms": 24.28,
+        "warm_min_ms": 19.43,
+        "warm_max_ms": 28.94,
+        "median_ms": 24.3,
+        "hits": 100
+      },
+      "Q2": {
+        "runs_ms": [
+          51.79,
+          65.98,
+          47.06,
+          47.24,
+          53.49,
+          51.82
+        ],
+        "cold_ms": 51.79,
+        "warm_median_ms": 51.82,
+        "warm_min_ms": 47.06,
+        "warm_max_ms": 65.98,
+        "median_ms": 51.8,
+        "hits": 20000
+      },
+      "Q3": {
+        "runs_ms": [
+          38.81,
+          37.0,
+          33.89,
+          35.67,
+          33.24,
+          34.34
+        ],
+        "cold_ms": 38.81,
+        "warm_median_ms": 34.34,
+        "warm_min_ms": 33.24,
+        "warm_max_ms": 37.0,
+        "median_ms": 35.01,
+        "hits": 100
+      },
+      "Q4": {
+        "runs_ms": [
+          34.63,
+          41.26,
+          35.45,
+          51.05,
+          46.46,
+          33.76
+        ],
+        "cold_ms": 34.63,
+        "warm_median_ms": 41.26,
+        "warm_min_ms": 33.76,
+        "warm_max_ms": 51.05,
+        "median_ms": 38.36,
+        "hits": 1
+      }
+    },
+    "params": {
+      "idle_wait": 30.0,
+      "idle_sample": 6,
+      "iterations": 6,
+      "poll_ms": 200,
+      "tail": 3
+    }
+  }
 }

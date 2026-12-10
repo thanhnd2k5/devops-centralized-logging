@@ -1,0 +1,535 @@
+{
+  "stack": "efk",
+  "dataset": {
+    "lines": 20000,
+    "raw_bytes": 9585227,
+    "raw_mib": 9.141,
+    "batch": "bench-20k"
+  },
+  "idle": {
+    "frames": 5,
+    "total_mem_mib": 1751.13,
+    "total_cpu_pct": 15.58,
+    "by_role": {
+      "storage": {
+        "mem_mib": 1115.14,
+        "cpu": 11.02
+      },
+      "collector": {
+        "mem_mib": 5.91,
+        "cpu": 0.08
+      },
+      "ui": {
+        "mem_mib": 581.3,
+        "cpu": 3.56
+      },
+      "alerting": {
+        "mem_mib": 0.0,
+        "cpu": 0.0
+      },
+      "workload": {
+        "mem_mib": 49.08,
+        "cpu": 0.01
+      }
+    },
+    "containers": {
+      "elasticsearch": {
+        "mem_mib": 1115.14,
+        "cpu": 11.02
+      },
+      "kibana": {
+        "mem_mib": 581.3,
+        "cpu": 3.56
+      },
+      "fluent-bit": {
+        "mem_mib": 5.91,
+        "cpu": 0.08
+      },
+      "nginx-gateway": {
+        "mem_mib": 10.45,
+        "cpu": 0.0
+      },
+      "nginx-web-1": {
+        "mem_mib": 10.49,
+        "cpu": 0.0
+      },
+      "nginx-web-2": {
+        "mem_mib": 10.49,
+        "cpu": 0.0
+      },
+      "order-service": {
+        "mem_mib": 17.65,
+        "cpu": 0.01
+      }
+    }
+  },
+  "ingest": {
+    "ingest_sec": 2.813,
+    "first_visible_sec": 2.813,
+    "throughput_lps": 7109.3,
+    "poll_interval_ms": 200,
+    "resolution_sec": 0.216,
+    "polls": 13,
+    "mv_sec": 0.114,
+    "stats_frames_in_window": 6,
+    "stats_window_sec": 5.813,
+    "peak_ram_mib": 1800.58,
+    "peak_cpu_pct": 519.42,
+    "avg_cpu_pct": 143.6,
+    "peak_ram_by_role_mib": {
+      "storage": 1135.62,
+      "collector": 33.3,
+      "ui": 582.6,
+      "alerting": 0.0,
+      "workload": 49.09
+    },
+    "peak_cpu_by_role_pct": {
+      "storage": 491.48,
+      "collector": 89.14,
+      "ui": 10.27,
+      "alerting": 0.0,
+      "workload": 14.67
+    },
+    "frames": [
+      {
+        "t": 0.069,
+        "total_mem_mib": 1751.81,
+        "total_cpu_pct": 3.32,
+        "by_role": {
+          "storage": {
+            "mem_mib": 1115.14,
+            "cpu": 3.26
+          },
+          "collector": {
+            "mem_mib": 5.91,
+            "cpu": 0.0
+          },
+          "ui": {
+            "mem_mib": 581.7,
+            "cpu": 0.05
+          },
+          "alerting": {
+            "mem_mib": 0.0,
+            "cpu": 0.0
+          },
+          "workload": {
+            "mem_mib": 49.06,
+            "cpu": 0.01
+          }
+        },
+        "containers": {
+          "elasticsearch": {
+            "cpu": 3.26,
+            "mem_mib": 1115.14
+          },
+          "kibana": {
+            "cpu": 0.05,
+            "mem_mib": 581.7
+          },
+          "fluent-bit": {
+            "cpu": 0.0,
+            "mem_mib": 5.91
+          },
+          "nginx-gateway": {
+            "cpu": 0.0,
+            "mem_mib": 10.44
+          },
+          "nginx-web-1": {
+            "cpu": 0.0,
+            "mem_mib": 10.49
+          },
+          "nginx-web-2": {
+            "cpu": 0.0,
+            "mem_mib": 10.48
+          },
+          "order-service": {
+            "cpu": 0.01,
+            "mem_mib": 17.65
+          }
+        }
+      },
+      {
+        "t": 1.068,
+        "total_mem_mib": 1752.83,
+        "total_cpu_pct": 56.63,
+        "by_role": {
+          "storage": {
+            "mem_mib": 1115.14,
+            "cpu": 8.92
+          },
+          "collector": {
+            "mem_mib": 6.6,
+            "cpu": 28.78
+          },
+          "ui": {
+            "mem_mib": 582.0,
+            "cpu": 10.27
+          },
+          "alerting": {
+            "mem_mib": 0.0,
+            "cpu": 0.0
+          },
+          "workload": {
+            "mem_mib": 49.09,
+            "cpu": 8.66
+          }
+        },
+        "containers": {
+          "elasticsearch": {
+            "cpu": 8.92,
+            "mem_mib": 1115.14
+          },
+          "kibana": {
+            "cpu": 10.27,
+            "mem_mib": 582.0
+          },
+          "fluent-bit": {
+            "cpu": 28.78,
+            "mem_mib": 6.6
+          },
+          "nginx-gateway": {
+            "cpu": 2.66,
+            "mem_mib": 10.45
+          },
+          "nginx-web-1": {
+            "cpu": 3.08,
+            "mem_mib": 10.49
+          },
+          "nginx-web-2": {
+            "cpu": 2.91,
+            "mem_mib": 10.5
+          },
+          "order-service": {
+            "cpu": 0.01,
+            "mem_mib": 17.65
+          }
+        }
+      },
+      {
+        "t": 2.068,
+        "total_mem_mib": 1774.98,
+        "total_cpu_pct": 204.39,
+        "by_role": {
+          "storage": {
+            "mem_mib": 1119.23,
+            "cpu": 107.67
+          },
+          "collector": {
+            "mem_mib": 24.57,
+            "cpu": 89.14
+          },
+          "ui": {
+            "mem_mib": 582.1,
+            "cpu": 4.65
+          },
+          "alerting": {
+            "mem_mib": 0.0,
+            "cpu": 0.0
+          },
+          "workload": {
+            "mem_mib": 49.08,
+            "cpu": 2.93
+          }
+        },
+        "containers": {
+          "elasticsearch": {
+            "cpu": 107.67,
+            "mem_mib": 1119.23
+          },
+          "kibana": {
+            "cpu": 4.65,
+            "mem_mib": 582.1
+          },
+          "fluent-bit": {
+            "cpu": 89.14,
+            "mem_mib": 24.57
+          },
+          "nginx-gateway": {
+            "cpu": 2.92,
+            "mem_mib": 10.46
+          },
+          "nginx-web-1": {
+            "cpu": 0.0,
+            "mem_mib": 10.49
+          },
+          "nginx-web-2": {
+            "cpu": 0.0,
+            "mem_mib": 10.48
+          },
+          "order-service": {
+            "cpu": 0.01,
+            "mem_mib": 17.65
+          }
+        }
+      },
+      {
+        "t": 3.068,
+        "total_mem_mib": 1800.29,
+        "total_cpu_pct": 519.42,
+        "by_role": {
+          "storage": {
+            "mem_mib": 1135.62,
+            "cpu": 491.48
+          },
+          "collector": {
+            "mem_mib": 33.3,
+            "cpu": 5.72
+          },
+          "ui": {
+            "mem_mib": 582.3,
+            "cpu": 7.55
+          },
+          "alerting": {
+            "mem_mib": 0.0,
+            "cpu": 0.0
+          },
+          "workload": {
+            "mem_mib": 49.07,
+            "cpu": 14.67
+          }
+        },
+        "containers": {
+          "elasticsearch": {
+            "cpu": 491.48,
+            "mem_mib": 1135.62
+          },
+          "kibana": {
+            "cpu": 7.55,
+            "mem_mib": 582.3
+          },
+          "fluent-bit": {
+            "cpu": 5.72,
+            "mem_mib": 33.3
+          },
+          "nginx-gateway": {
+            "cpu": 0.0,
+            "mem_mib": 10.46
+          },
+          "nginx-web-1": {
+            "cpu": 0.0,
+            "mem_mib": 10.49
+          },
+          "nginx-web-2": {
+            "cpu": 0.0,
+            "mem_mib": 10.48
+          },
+          "order-service": {
+            "cpu": 14.67,
+            "mem_mib": 17.64
+          }
+        }
+      },
+      {
+        "t": 4.068,
+        "total_mem_mib": 1800.58,
+        "total_cpu_pct": 63.73,
+        "by_role": {
+          "storage": {
+            "mem_mib": 1135.62,
+            "cpu": 58.01
+          },
+          "collector": {
+            "mem_mib": 33.29,
+            "cpu": 0.07
+          },
+          "ui": {
+            "mem_mib": 582.6,
+            "cpu": 5.64
+          },
+          "alerting": {
+            "mem_mib": 0.0,
+            "cpu": 0.0
+          },
+          "workload": {
+            "mem_mib": 49.07,
+            "cpu": 0.01
+          }
+        },
+        "containers": {
+          "elasticsearch": {
+            "cpu": 58.01,
+            "mem_mib": 1135.62
+          },
+          "kibana": {
+            "cpu": 5.64,
+            "mem_mib": 582.6
+          },
+          "fluent-bit": {
+            "cpu": 0.07,
+            "mem_mib": 33.29
+          },
+          "nginx-gateway": {
+            "cpu": 0.0,
+            "mem_mib": 10.46
+          },
+          "nginx-web-1": {
+            "cpu": 0.0,
+            "mem_mib": 10.49
+          },
+          "nginx-web-2": {
+            "cpu": 0.0,
+            "mem_mib": 10.48
+          },
+          "order-service": {
+            "cpu": 0.01,
+            "mem_mib": 17.64
+          }
+        }
+      },
+      {
+        "t": 5.068,
+        "total_mem_mib": 1800.58,
+        "total_cpu_pct": 14.14,
+        "by_role": {
+          "storage": {
+            "mem_mib": 1135.62,
+            "cpu": 9.58
+          },
+          "collector": {
+            "mem_mib": 33.29,
+            "cpu": 0.1
+          },
+          "ui": {
+            "mem_mib": 582.6,
+            "cpu": 4.44
+          },
+          "alerting": {
+            "mem_mib": 0.0,
+            "cpu": 0.0
+          },
+          "workload": {
+            "mem_mib": 49.07,
+            "cpu": 0.02
+          }
+        },
+        "containers": {
+          "elasticsearch": {
+            "cpu": 9.58,
+            "mem_mib": 1135.62
+          },
+          "kibana": {
+            "cpu": 4.44,
+            "mem_mib": 582.6
+          },
+          "fluent-bit": {
+            "cpu": 0.1,
+            "mem_mib": 33.29
+          },
+          "nginx-gateway": {
+            "cpu": 0.0,
+            "mem_mib": 10.46
+          },
+          "nginx-web-1": {
+            "cpu": 0.0,
+            "mem_mib": 10.49
+          },
+          "nginx-web-2": {
+            "cpu": 0.0,
+            "mem_mib": 10.48
+          },
+          "order-service": {
+            "cpu": 0.02,
+            "mem_mib": 17.64
+          }
+        }
+      }
+    ]
+  },
+  "storage": {
+    "auto_id_reference_bytes": 2679642,
+    "auto_id_reference_def": "same 20k docs reindexed with ES auto-generated _id (forcemerge=1), to show the size cost of Fluent Bit Generate_ID (content-hash _id)",
+    "volume_total_bytes": 9107953,
+    "volume_breakdown_bytes": {
+      "_state": 314779,
+      "indices": 8792969,
+      "node.lock": 0,
+      "nodes": 115,
+      "snapshot_cache": 90
+    },
+    "comparable_bytes": 3277689,
+    "comparable_def": "ES nginx-logs-* store.size (inverted index + doc values + _source) after forcemerge=1",
+    "indices": [
+      {
+        "index": "nginx-logs-2026.12.10",
+        "docs.count": "20000",
+        "store.size": "3277689"
+      }
+    ],
+    "flush_wait_sec": 0.0,
+    "volume_ratio_vs_raw": 0.95,
+    "comparable_ratio_vs_raw": 0.342
+  },
+  "queries": {
+    "Q1": {
+      "runs_ms": [
+        33.34,
+        20.55,
+        19.7,
+        17.98,
+        28.93,
+        16.82
+      ],
+      "cold_ms": 33.34,
+      "warm_median_ms": 19.7,
+      "warm_min_ms": 16.82,
+      "warm_max_ms": 28.93,
+      "median_ms": 20.12,
+      "hits": 1200
+    },
+    "Q2": {
+      "runs_ms": [
+        26.48,
+        14.74,
+        13.13,
+        31.69,
+        12.47,
+        35.01
+      ],
+      "cold_ms": 26.48,
+      "warm_median_ms": 14.74,
+      "warm_min_ms": 12.47,
+      "warm_max_ms": 35.01,
+      "median_ms": 20.61,
+      "hits": 20000
+    },
+    "Q3": {
+      "runs_ms": [
+        22.31,
+        15.27,
+        24.3,
+        13.11,
+        17.6,
+        19.35
+      ],
+      "cold_ms": 22.31,
+      "warm_median_ms": 17.6,
+      "warm_min_ms": 13.11,
+      "warm_max_ms": 24.3,
+      "median_ms": 18.48,
+      "hits": 146
+    },
+    "Q4": {
+      "runs_ms": [
+        10.42,
+        10.2,
+        35.02,
+        10.52,
+        19.06,
+        9.27
+      ],
+      "cold_ms": 10.42,
+      "warm_median_ms": 10.52,
+      "warm_min_ms": 9.27,
+      "warm_max_ms": 35.02,
+      "median_ms": 10.47,
+      "hits": 1
+    }
+  },
+  "params": {
+    "idle_wait": 30.0,
+    "idle_sample": 6,
+    "iterations": 6,
+    "poll_ms": 200,
+    "tail": 3
+  }
+}
