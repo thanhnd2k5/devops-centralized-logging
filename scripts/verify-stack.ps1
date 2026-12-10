@@ -220,7 +220,7 @@ raw_pii = ["nguyenvana.test@example.com", "0987654321", "4532-1111-2222-3333", "
 es_raw_hits = {v: es_count("nginx-logs-*,app-logs-*", {"query": {"query_string": {"query": f'"{v}"'}}}) for v in raw_pii}
 lk_raw_hits = {v: sum(len(s["values"]) for s in loki_range(f'{{app=~"nginx|app"}} |= "{v}"')) for v in raw_pii}
 redacted_tags = ["[REDACTED_EMAIL]", "[REDACTED_PHONE]", "[REDACTED_CARD]", "[REDACTED_TOKEN]"]
-lk_redacted = {t: sum(len(s["values"]) for s in loki_range(f'{{app="app"}} |= "{t}"')) for t in redacted_tags}
+lk_redacted = {t: sum(len(s["values"]) for s in loki_range(f'{{app="app"}} |= "{pii_batch}" |= "{t}"')) for t in redacted_tags}
 es_redacted = {t: es_count("app-logs-*", {"query": {"bool": {"must": [{"term": {"batch_id": pii_batch}}, {"query_string": {"query": f'"{t}"'}}]}}}) for t in redacted_tags}
 record(
     "D06_PII_MASKING",

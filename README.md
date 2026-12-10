@@ -53,6 +53,7 @@ devops-centralized-logging/
 ├── README.md
 ├── .gitignore
 ├── docker-compose.yml              # Profiles: base (3 Nginx + order-service), efk, loki, all
+├── frontend/                       # React 19 + Vite + Tailwind Storefront (/web/) & System Ops Console (/web/ops)
 ├── docs/                           # Bộ tài liệu SSOT v3.0, JSON contracts, bằng chứng & báo cáo
 │   ├── README.md
 │   ├── 01-PROBLEM_AND_SCOPE.md
@@ -67,10 +68,12 @@ devops-centralized-logging/
 │   ├── order-service/              # Microservice đơn hàng (5 log levels + slow + PII mẫu + Multiline)
 │   └── alert-webhook/              # Dịch vụ nhận & lưu JSON cảnh báo 5xx từ Grafana
 ├── infra/                          # Cấu hình hạ tầng Nginx, EFK, Loki
-│   ├── nginx/                      # Gateway + web-1 + web-2 (JSON access log 19 trường)
+│   ├── nginx/                      # Gateway + web-1 + web-2 (JSON access log 19 trường, phục vụ frontend tĩnh)
 │   ├── efk/                        # Fluent Bit (Lua PII, Multiline, Disk Buffer), ES Templates, Kibana
 │   └── loki/                       # Loki 3.4 (TSDB v13), Alloy (6 labels, Multiline, RE2 PII), Grafana
 ├── scripts/                        # Script sinh traffic, contract test, benchmark 20k, verify & reset
+├── tests/                          # Unit & config tests (contracts, services, PII rules, dataset-20k)
+├── .github/workflows/ci.yml        # GitHub Actions CI (pytest + docker compose config + frontend build)
 └── slides/                         # File slide thuyết trình và sơ đồ minh họa
 ```
 
@@ -105,4 +108,10 @@ powershell -ExecutionPolicy Bypass -File scripts/verify-stack.ps1
 
 # 8. Dọn sạch container và volume giữa các lượt thử
 powershell -ExecutionPolicy Bypass -File scripts/reset-env.ps1 -PurgeVolumes
+
+# 9. Mở giao diện Storefront & System Ops Console (sau khi stack đã chạy)
+# http://127.0.0.1:8080/web/      (Cửa hàng NovaTech — tạo đơn/PII/slow/crash tự nhiên)
+# http://127.0.0.1:8080/web/ops   (System Ops — kiểm tra Load Balancer, Alert Webhook & Stress Probe)
+# http://127.0.0.1:5601           (Kibana)
+# http://127.0.0.1:3000           (Grafana)
 ```

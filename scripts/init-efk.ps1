@@ -43,7 +43,9 @@ Wait-HttpOk -Name 'Elasticsearch' -Url "$EsUrl/_cluster/health" -MaxSeconds $Tim
 Wait-HttpOk -Name 'Fluent Bit' -Url "$FluentBitUrl/api/v1/health" -MaxSeconds 30 -Predicate {
     param($r)
     # Health_Check On (fluent-bit.conf): 200 "ok" when healthy, 500 "error" otherwise
-    return ($r.StatusCode -eq 200 -and ([string]$r.Content).Trim() -eq 'ok')
+    # PowerShell 5.1 returns raw byte[] when Content-Type is missing/non-text
+    $txt = if ($r.Content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($r.Content) } else { [string]$r.Content }
+    return ($r.StatusCode -eq 200 -and $txt.Trim() -eq 'ok')
 }
 
 # Index templates are installed by the one-shot `es-init` service (docker-compose.yml)

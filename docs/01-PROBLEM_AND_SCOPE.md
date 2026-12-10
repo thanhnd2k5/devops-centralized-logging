@@ -75,7 +75,7 @@ Các hạng mục sau không dựng trong `docker-compose.yml` cục bộ để 
 
 | Mã | Tiêu chí | Ngưỡng mục tiêu |
 |---|---|---|
-| `NFR-01` | **Tính di động đa hệ điều hành (Portability)** | Chạy đồng nhất bằng `docker compose` trên Windows (Docker Desktop/WSL2), macOS và Linux; không phụ thuộc `/var/lib/docker/containers` hay `docker.sock` quyền root. |
+| `NFR-01` | **Tính di động đa hệ điều hành (Portability)** | Stack Docker Compose (volume chuẩn quyền) và các script Python (`traffic_generator.py`, `validate_contracts.py`, `bench_measure.py`, `bench_report.py`) chạy đồng nhất trên Windows (Docker Desktop/WSL2), macOS và Linux không phụ thuộc `/var/lib/docker/containers` hay `docker.sock` quyền root; bộ script điều phối `.ps1` thiết kế cho Windows PowerShell (trên macOS/Linux có thể chạy qua `pwsh` hoặc gọi trực tiếp `docker compose` + Python). |
 | `NFR-02` | **Ngân sách tài nguyên máy triển khai (16GB RAM)** | Profile `all` (11 container) <= **4.8 GB RAM**; từng profile cô lập: `efk` <= **3.6 GB**, `loki` <= **1.6 GB**. |
 | `NFR-03` | **Độ trễ đưa log vào hệ thống (Ingestion Latency)** | Log mới xuất hiện trên Kibana và Grafana trong vòng **<= 5 giây** ở tải bình thường. |
 | `NFR-04` | **Tính tái lặp (Reproducibility)** | Dựng mới từ trạng thái sạch (`reset-env.ps1 -PurgeVolumes` → `up -d` → `init-efk.ps1`) sẵn sàng vận hành trong **<= 90 giây** (sau khi đã pull sẵn images). |

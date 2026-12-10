@@ -46,6 +46,9 @@ services:
 
   nginx-web-1:
     <<: *nginx-common
+    image: centralized-logging-web:local
+    build:
+      context: ./frontend
     container_name: nginx-web-1
     mem_limit: 48m
     volumes:
@@ -55,6 +58,9 @@ services:
 
   nginx-web-2:
     <<: *nginx-common
+    image: centralized-logging-web:local
+    build:
+      context: ./frontend
     container_name: nginx-web-2
     mem_limit: 48m
     volumes:

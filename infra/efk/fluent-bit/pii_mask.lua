@@ -11,8 +11,11 @@ local function mask_string(s)
     s = string.gsub(s, "[%w%._%%%+%-]+@[%w%.%-]+%.%a%a+", "[REDACTED_EMAIL]")
     -- 3. 16-digit Card Number (with optional '-' or space separators)
     s = string.gsub(s, "%f[%d]%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d%f[%D]", "[REDACTED_CARD]")
-    -- 4. Vietnamese Phone Number (10 digits starting with 03/05/07/08/09)
-    s = string.gsub(s, "%f[%d]0[35789]%d%d%d%d%d%d%d%d%f[%D]", "[REDACTED_PHONE]")
+    -- 4. Vietnamese Phone Number (0[35789]... or +84[35789]..., optional '-' or space separators)
+    s = string.gsub(s, "%+84[- ]?[35789]%d%d[- ]?%d%d%d[- ]?%d%d%d%f[%D]", "[REDACTED_PHONE]")
+    s = string.gsub(s, "%+84[- ]?[35789]%d[- ]?%d%d%d[- ]?%d%d%d%d%f[%D]", "[REDACTED_PHONE]")
+    s = string.gsub(s, "%f[%d]0[35789]%d%d[- ]?%d%d%d[- ]?%d%d%d%f[%D]", "[REDACTED_PHONE]")
+    s = string.gsub(s, "%f[%d]0[35789]%d[- ]?%d%d%d[- ]?%d%d%d%d%f[%D]", "[REDACTED_PHONE]")
     return s, (s ~= orig)
 end
 

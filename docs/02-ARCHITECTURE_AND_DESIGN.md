@@ -79,8 +79,8 @@ Mạng nội bộ duy nhất: `logging-net` (bridge). Mọi cổng ánh xạ ra 
 | # | Service | Image / Build | Compose Profiles | Cổng Host → Container | `mem_limit` | Healthcheck |
 |---|---|---|---|---|---|---|
 | 1 | `nginx-gateway` | `nginx:1.27-alpine` | *(mặc định — luôn chạy)* | `127.0.0.1:8080:80` | `64m` | `GET /health` |
-| 2 | `nginx-web-1` | `nginx:1.27-alpine` | *(mặc định — luôn chạy)* | *(nội bộ `:80`)* | `48m` | `GET /health` |
-| 3 | `nginx-web-2` | `nginx:1.27-alpine` | *(mặc định — luôn chạy)* | *(nội bộ `:80`)* | `48m` | `GET /health` |
+| 2 | `nginx-web-1` | Build `frontend/` (`node:22-alpine` → `nginx:1.27-alpine`) | *(mặc định — luôn chạy)* | *(nội bộ `:80`)* | `48m` | `GET /health` |
+| 3 | `nginx-web-2` | Build `frontend/` (`node:22-alpine` → `nginx:1.27-alpine`) | *(mặc định — luôn chạy)* | *(nội bộ `:80`)* | `48m` | `GET /health` |
 | 4 | `order-service` | Build `services/order-service` (`python:3.12-alpine`) | *(mặc định — luôn chạy)* | *(nội bộ `:8001`)* | `96m` | `GET /health` |
 | 5 | `elasticsearch` | `docker.elastic.co/elasticsearch/elasticsearch:8.17.2` | `efk`, `all` | `127.0.0.1:9200:9200` | `1536m` (`JVM 512m`) | `GET /_cluster/health` |
 | 6 | `kibana` | `docker.elastic.co/kibana/kibana:8.17.2` | `efk`, `all` | `127.0.0.1:5601:5601` | `1536m` (`Node 768m`) | `GET /api/status` |
@@ -123,8 +123,12 @@ Mọi request từ client đi qua `nginx-gateway` (`http://127.0.0.1:8080`). Gat
 | Đường dẫn qua `nginx-gateway` | Dịch vụ đích | Mã HTTP | `status_class` / Level | Hành vi log sinh ra |
 |---|---|---|---|---|
 | `GET /health` | Gateway trực tiếp | `200` | `access_log off` | Không ghi log để tránh nhiễu số đếm |
-| `GET /web/` & `/web/products` | `web_pool` (`nginx-web-1`, `nginx-web-2`) | `200` | `2xx` / `INFO` | Cân bằng tải round-robin giữa 2 container Nginx |
+| `GET /` & `/web/assets/*`, `/web/images/*` | Gateway / Web Pool | `302` / `200` | `access_log off` | Chuyển hướng về `/web/` và phục vụ bundle/ảnh tĩnh không làm nhiễu access log |
+| `GET /web/` & `/web/products` | `web_pool` (`nginx-web-1`, `nginx-web-2`) | `200` | `2xx` / `INFO` | Cân bằng tải round-robin (giao diện React SPA tại `/web/` & JSON endpoint tại `/web/products`) |
 | `GET /web/not-found` | `web_pool` (`nginx-web-1`, `nginx-web-2`) | `404` | `4xx` / `WARN` | Lỗi tài nguyên không tồn tại tại tầng Web |
+| `GET /api/products` & `/api/products/<id>` | `order-service:8001` | `200` / `404` | `2xx` / `INFO` hoặc `WARN` | Danh mục sản phẩm cửa hàng; sản phẩm kho đối tác (`?stock_check=partner`) ngủ `0.72s` sinh slow log tự nhiên |
+| `GET /api/orders` | `order-service:8001` | `200` | `2xx` / `INFO` | Danh sách đơn hàng gần đây trong phiên (số thẻ đã che `****-3333`) kèm `request_id` |
+| `GET/DELETE /api/ops/*` | `order-service:8001` | `200` | `access_log off` | Tóm tắt trạng thái hạ tầng & đọc/xóa feed từ `alert-webhook` phục vụ `/web/ops` không gây nhiễu log |
 | `GET /api/orders/ok` | `order-service:8001` | `200` | `2xx` / `INFO` | Ghi đúng 1 dòng `INFO` (phục vụ đối chiếu chính xác số dòng ở `D05`: 200 req = 200 gateway + 200 app = 400 dòng) |
 | `POST /api/orders` | `order-service:8001` | `201` | `2xx` / `DEBUG` + `INFO` | Ghi log `DEBUG` (chi tiết payload) + `INFO` (tạo đơn) kèm dữ liệu PII giả lập (`email`, `phone`, `card_number`, `Bearer` token) phục vụ `D02` & `D06` |
 | `GET /api/orders/bad-request` | `order-service:8001` | `400` | `4xx` / `WARN` | App ghi `WARN` dữ liệu không hợp lệ |
@@ -146,7 +150,7 @@ Chi tiết schema máy đọc được đặt tại [contracts/nginx-access-log.
 Ghi tại `/var/log/shared/nginx/{gateway,web-1,web-2}.access.json.log` gồm **19 trường**:
 - Nhóm định danh & nhãn thấp: `timestamp` (ISO-8601), `app` (`"nginx"`), `log_type` (`"nginx_access"`), `service` (`"nginx-gateway"` | `"nginx-web"`), `instance` (`"nginx-gateway-1"` | `"nginx-web-1"` | `"nginx-web-2"`), `role` (`"gateway"` | `"upstream"`), `level` (`"INFO"` | `"WARN"` | `"ERROR"`), `status_class` (`"2xx"` | `"3xx"` | `"4xx"` | `"5xx"` | `"other"`).
 - Nhóm ngữ cảnh HTTP & hiệu năng: `status` (integer), `method`, `uri`, `request_id`, `remote_addr`, `upstream_addr`, `request_time` (float), `upstream_response_time` (float), `body_bytes_sent` (integer), `http_user_agent`, `batch_id`.
-- **An toàn kiểu số cho `upstream_response_time`:** `nginx-gateway` thiết lập `proxy_next_upstream off;` (tránh chuỗi nhiều giá trị phân cách dấu phẩy như `"0.002, 0.004"`) và dùng chỉ thị `map $upstream_response_time $upstream_rt_num` với regex `~^([0-9]+\.[0-9]+)` lấy số thực hợp lệ đầu tiên, mặc định `0.000` khi rỗng hoặc `"-"`.
+- **An toàn kiểu số cho `upstream_response_time`:** `nginx-gateway` thiết lập `proxy_next_upstream off;` (tránh chuỗi nhiều giá trị phân cách dấu phẩy như `"0.002, 0.004"`) và dùng chỉ thị `map $upstream_response_time $upstream_rt_num` với regex `~^(?<rt>[0-9]+(?:\.[0-9]+)?)` lấy số thực (hoặc số nguyên) hợp lệ đầu tiên, mặc định `0.000` khi rỗng hoặc `"-"`.
 
 ### 4.2. Loại 2 — Application Structured JSON Log (`log_type: "app_json"`)
 Ghi tại `/var/log/shared/app/order-service.app.json.log` gồm **13 trường**:
@@ -175,7 +179,7 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 |---|---|---|---|
 | Email | `[REDACTED_EMAIL]` | `[%w%._%%%+%-]+@[%w%.%-]+%.%a%a+` | `(?P<pii>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})` |
 | Số thẻ (16 số) | `[REDACTED_CARD]` | `%f[%d]%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d[- ]?%d%d%d%d%f[%D]` | `(?:^\|[^0-9])(?P<pii>\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})(?:[^0-9]\|$)` |
-| Số điện thoại VN | `[REDACTED_PHONE]` | `%f[%d]0[35789]%d%d%d%d%d%d%d%d%f[%D]` | `(?:^\|[^0-9])(?P<pii>0[35789]\d{8})(?:[^0-9]\|$)` |
+| Số điện thoại VN (`0...` / `+84...`) | `[REDACTED_PHONE]` | `%+84[- ]?[35789]...` và `%f[%d]0[35789]...%f[%D]` (hỗ trợ cả dạng liền và có `-` / khoảng trắng) | `(?:^\|[^0-9])(?P<pii>(?:\+84[- ]?\|0)[35789](?:\d{2}[- ]?\d{3}[- ]?\d{3}\|\d[- ]?\d{3}[- ]?\d{4}))(?:[^0-9]\|$)` |
 | Bearer Token / JWT | `Bearer [REDACTED_TOKEN]` | `Bearer%s+[%w%-%.%_~%+/]+=*` | `Bearer\s+(?P<pii>[A-Za-z0-9\-._~+/]+=*)` → replace `[REDACTED_TOKEN]` |
 | Số thẻ dạng **số JSON trần** (`"amount": 4111111111111111`) | `"[REDACTED_CARD]"` (chuỗi có nháy) | Nhánh `type(val) == "number"` trong `mask_value`: `1e15 <= |val| < 1e16` | `(?:^\|[^\\])":\s*(?P<pii>-?\d{16}(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*[,}\]]` → replace `"[REDACTED_CARD]"` (chạy trước mẫu thẻ tổng quát) |
 
@@ -192,8 +196,8 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
 1. **Fluent Bit (`infra/efk/fluent-bit/`):**
    - `[SERVICE]`: `Flush 1`, `HTTP_Server On` (`:2020`), `Health_Check On` (`/api/v1/health` trả `ok`/HTTP 200 hoặc `error`/HTTP 500 — dùng trong `init-efk.ps1` và `verify-stack.ps1`), `storage.path /var/log/flb-storage/chunks`, `storage.backlog.mem_limit 10M`, `scheduler.cap 10` (retry tối đa mỗi 10s, phục hồi nhanh sau `D05`).
    - 3 `[INPUT]` (`tail`) với `storage.type filesystem`, `Read_from_Head true`, mỗi input một tệp `DB /var/log/flb-storage/flb_tail_<input>.db` riêng (không dùng chung SQLite giữa các input):
-     - Tag `nginx.access` ← `/var/log/shared/nginx/*.access.json.log` (Parser `json_iso`).
-     - Tag `app.json` ← `/var/log/shared/app/*.app.json.log` (Parser `json_iso`).
+     - Tag `nginx.access` ← `/var/log/shared/nginx/*.access.json.log` (Parser `json_nginx_iso`).
+     - Tag `app.json` ← `/var/log/shared/app/*.app.json.log` (Parser `json_app_iso`).
      - Tag `app.multiline` ← `/var/log/shared/app/*.multiline.log` (`multiline.parser py_traceback`).
    - `[FILTER]` (`lua`): gọi `pii_mask.lua` làm sạch đệ quy toàn bộ 4 mẫu PII trên cả 3 tag.
    - `[OUTPUT]` (`es`): đẩy `nginx.access` vào `nginx-logs-YYYY.MM.DD`, `app.*` vào `app-logs-YYYY.MM.DD`, đặt `Suppress_Type_Name On`, `Retry_Limit False` (giữ log trên đĩa khi ES dừng ở `D05`), `Generate_ID On` (`_id` băm từ nội dung bản ghi → retry không sinh document trùng, giữ chính xác số đếm `400/400` và `20.000`).
@@ -203,7 +207,7 @@ Do **Lua** dùng Lua Pattern (không hỗ trợ cú pháp PCRE như `\b`, `\d`, 
    - **Thứ tự cài template (chống race mapping):** job một lần `es-init` trong `docker-compose.yml` `PUT /_index_template/*` ngay khi ES `healthy`; `fluent-bit` khai báo `depends_on: es-init: condition: service_completed_successfully` nên **tài liệu đầu tiên** được index đã có mapping tường minh, không còn phụ thuộc vào việc người vận hành chạy script tay kịp lúc hay không.
 3. **Kibana (`infra/efk/kibana/saved-objects.ndjson`):**
    - Cấp `mem_limit: 1536m` và `NODE_OPTIONS=--max-old-space-size=768` chống OOM khi khởi chạy và tải Lens.
-   - `scripts/init-efk.ps1` kiểm tra Index Templates đã được `es-init` cài (báo lỗi rõ nếu thiếu) và import `saved-objects.ndjson` (export chuẩn từ Kibana 8.17.2) gồm Data Views (`nginx-logs-*`, `app-logs-*`), Saved Searches và Dashboard Lens.
+   - `scripts/init-efk.ps1` kiểm tra Index Templates đã được `es-init` cài (báo lỗi rõ nếu thiếu) và import `saved-objects.ndjson` (export chuẩn từ Kibana 8.17.2) gồm 3 Data Views (`nginx-logs-*`, `app-logs-*`, `nginx-logs-*,app-logs-*`), 5 Saved Searches (`nginx-5xx-errors`, `nginx-slow-requests`, `app-multiline-tracebacks`, `app-pii-redacted`, `cross-tier-trace`) và Dashboard Lens `Centralized Logging - EFK Overview` (7 panels).
 
 ### 5.2. Stack B — Grafana Loki (`Loki 3.4` + `Grafana Alloy` + `Grafana 11.6` + `alert-webhook`)
 
@@ -236,6 +240,7 @@ devops-centralized-logging/
 ├── docker-compose.yml
 ├── .gitignore
 ├── README.md
+├── frontend/                   # React 19 + Vite + Tailwind v4 Storefront (/web/) & Ops Console (/web/ops)
 ├── docs/
 │   ├── README.md
 │   ├── 01-PROBLEM_AND_SCOPE.md
@@ -266,13 +271,15 @@ devops-centralized-logging/
 │       ├── loki-config.yaml
 │       ├── alloy/config.alloy
 │       └── grafana/provisioning/
-└── scripts/
-    ├── init-efk.ps1
-    ├── traffic_generator.py
-    ├── validate_contracts.py
-    ├── verify-stack.ps1
-    ├── run-benchmark.ps1     # điều phối D08 (reset → up → init-efk → bench_measure → bench_report)
-    ├── bench_measure.py      # đo 1 profile: idle, time-to-queryable, dung lượng sau flush, Q1–Q4 cold/warm
-    ├── bench_report.py       # sinh d08-results.json, CSV, benchmark-summary.md, biểu đồ PNG
-    └── reset-env.ps1
+├── scripts/
+│   ├── init-efk.ps1
+│   ├── traffic_generator.py
+│   ├── validate_contracts.py
+│   ├── verify-stack.ps1
+│   ├── run-benchmark.ps1     # điều phối D08 (reset → up → init-efk → bench_measure → bench_report)
+│   ├── bench_measure.py      # đo 1 profile: idle, time-to-queryable, dung lượng sau flush, Q1–Q4 cold/warm
+│   ├── bench_report.py       # sinh d08-results.json, CSV, benchmark-summary.md, biểu đồ PNG
+│   └── reset-env.ps1
+├── tests/                    # Unit & contract tests (pytest)
+└── .github/workflows/ci.yml  # GitHub Actions CI
 ```

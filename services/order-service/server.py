@@ -8,8 +8,11 @@ import os
 import threading
 import time
 import traceback
+import urllib.error
 import urllib.parse
+import urllib.request
 import uuid
+from collections import deque
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -27,12 +30,150 @@ INSTANCE_NAME = os.environ.get("SERVICE_INSTANCE", "order-service-1")
 HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT", "8001"))
 
+ALERT_WEBHOOK_URL = os.environ.get("ALERT_WEBHOOK_URL", "http://alert-webhook:9099")
+
 DEFAULT_EMAIL = "nguyenvana.test@example.com"
 DEFAULT_PHONE = "0987654321"
 DEFAULT_CARD = "4532-1111-2222-3333"
 DEFAULT_BEARER = "Bearer eyJhbGciOiJIUzI1NiJ9.secretDemoToken123"
 
+PRODUCTS: list[dict[str, Any]] = [
+    {
+        "id": "kb-keychron-k8",
+        "name": "Bàn phím cơ Keychron K8 Pro",
+        "category": "Bàn phím",
+        "price": 2490000,
+        "stock": 18,
+        "badge": "Bán chạy",
+        "partner_warehouse": False,
+        "specs": "QMK/VIA · Bluetooth 5.1 · Hot-swap Gateron G Pro",
+    },
+    {
+        "id": "hp-sony-xm5",
+        "name": "Tai nghe Sony WH-1000XM5",
+        "category": "Âm thanh",
+        "price": 7990000,
+        "stock": 9,
+        "badge": "Chống ồn ANC",
+        "partner_warehouse": False,
+        "specs": "LDAC Hi-Res · 30 giờ pin · 8 Micro lọc ồn AI",
+    },
+    {
+        "id": "ssd-samsung-990",
+        "name": "SSD Samsung 990 PRO 1TB NVMe",
+        "category": "Lưu trữ",
+        "price": 3150000,
+        "stock": 24,
+        "badge": "PCIe 4.0",
+        "partner_warehouse": False,
+        "specs": "Đọc 7.450 MB/s · Ghi 6.900 MB/s · Bảo hành 5 năm",
+    },
+    {
+        "id": "mouse-mx-master-3s",
+        "name": "Chuột Logitech MX Master 3S",
+        "category": "Phụ kiện",
+        "price": 2290000,
+        "stock": 15,
+        "badge": "Văn phòng Pro",
+        "partner_warehouse": False,
+        "specs": "8.000 DPI · Silent Click · Sạc nhanh USB-C",
+    },
+    {
+        "id": "mon-dell-u2723qe",
+        "name": "Màn hình Dell UltraSharp 27 4K",
+        "category": "Màn hình",
+        "price": 13490000,
+        "stock": 6,
+        "badge": "IPS Black",
+        "partner_warehouse": False,
+        "specs": "4K UHD · USB-C Hub 90W · 98% DCI-P3",
+    },
+    {
+        "id": "net-asus-ax57",
+        "name": "Router Wi-Fi 6 ASUS RT-AX57",
+        "category": "Mạng",
+        "price": 1890000,
+        "stock": 4,
+        "badge": "Kho đối tác",
+        "partner_warehouse": True,
+        "specs": "AX3000 Dual-Band · AiMesh · Kiểm tồn từ kho ngoài",
+    },
+]
+PRODUCTS_BY_ID = {item["id"]: item for item in PRODUCTS}
+VALID_PROMO_CODES = {
+    "": 0.0,
+    "NOVA10": 0.10,
+    "TECH15": 0.15,
+    "DEVOPS10": 0.10,
+    "PTIT2026": 0.15,
+}
+
 _LOG_LOCK = threading.Lock()
+_ORDERS_LOCK = threading.Lock()
+_RECENT_ORDERS: deque[dict[str, Any]] = deque(maxlen=50)
+
+
+def mask_card_display(card_number: str) -> str:
+    """Return last-4 masked card string for UI order history."""
+    digits = "".join(ch for ch in card_number if ch.isdigit())
+    if len(digits) < 4:
+        return "****"
+    return f"****-****-****-{digits[-4:]}"
+
+
+def record_order_summary(
+    *,
+    order_id: str,
+    request_id: str,
+    customer_name: str,
+    amount: int,
+    status: str,
+    payment_method: str,
+    card_number: str,
+    items: list[dict[str, Any]] | None = None,
+    error_detail: str = "",
+) -> dict[str, Any]:
+    """Save bounded in-memory order summary for UI inspection."""
+    entry = {
+        "order_id": order_id,
+        "request_id": request_id,
+        "customer_name": customer_name or "Khách lẻ",
+        "amount": amount,
+        "status": status,
+        "payment_method": payment_method,
+        "card_masked": mask_card_display(card_number),
+        "items": items or [],
+        "error_detail": error_detail,
+        "created_at": utc_iso_timestamp(),
+    }
+    with _ORDERS_LOCK:
+        _RECENT_ORDERS.appendleft(entry)
+    return entry
+
+
+def fetch_webhook_alerts() -> tuple[bool, list[dict[str, Any]]]:
+    """Fetch recent Grafana webhook alerts from alert-webhook without failing when efk-only."""
+    req = urllib.request.Request(f"{ALERT_WEBHOOK_URL}/alerts", headers={"Connection": "close"})
+    try:
+        with urllib.request.urlopen(req, timeout=1.2) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return True, data if isinstance(data, list) else []
+    except (OSError, urllib.error.URLError, json.JSONDecodeError):
+        return False, []
+
+
+def clear_webhook_alerts() -> bool:
+    """Clear stored alerts on alert-webhook if running."""
+    req = urllib.request.Request(
+        f"{ALERT_WEBHOOK_URL}/alerts",
+        headers={"Connection": "close"},
+        method="DELETE",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=1.2) as resp:
+            return resp.status == 200
+    except (OSError, urllib.error.URLError):
+        return False
 
 
 def ensure_log_dirs() -> None:
@@ -157,9 +298,9 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
         return
 
     def _get_correlation_headers(self) -> tuple[str, str]:
-        request_id = (self.headers.get("X-Request-ID") or "").strip() or f"req-{uuid.uuid4().hex[:12]}"
-        batch_id = (self.headers.get("X-Demo-Batch") or "").strip()
-        return request_id, batch_id
+        raw_rid = (self.headers.get("X-Request-ID") or "").replace("\r", "").replace("\n", "").strip()
+        raw_bid = (self.headers.get("X-Demo-Batch") or "").replace("\r", "").replace("\n", "").strip()
+        return raw_rid or f"req-{uuid.uuid4().hex[:12]}", raw_bid
 
     def _read_json_body(self) -> dict[str, Any]:
         try:
@@ -187,13 +328,158 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         started = time.perf_counter()
-        path = urllib.parse.urlsplit(self.path).path
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        query = urllib.parse.parse_qs(parsed.query)
         request_id, batch_id = self._get_correlation_headers()
 
         if path == "/health":
             self._send_json(
                 HTTPStatus.OK,
                 {"status": "ok", "service": SERVICE_NAME, "instance": INSTANCE_NAME},
+                request_id,
+            )
+            return
+
+        if path in ("/api/ops/overview", "/api/ops/overview/"):
+            webhook_ok, alerts = fetch_webhook_alerts()
+            with _ORDERS_LOCK:
+                recent = list(_RECENT_ORDERS)[:15]
+            self._send_json(
+                HTTPStatus.OK,
+                {
+                    "order_service": "ok",
+                    "instance": INSTANCE_NAME,
+                    "webhook_available": webhook_ok,
+                    "alerts": list(reversed(alerts))[:20],
+                    "recent_orders": recent,
+                    "request_id": request_id,
+                },
+                request_id,
+            )
+            return
+
+        if path in ("/api/products", "/api/products/"):
+            keyword = (query.get("q", [""])[0] or "").strip().lower()
+            category = (query.get("category", [""])[0] or "").strip()
+            items = [
+                p
+                for p in PRODUCTS
+                if (not category or category == "Tất cả" or p["category"] == category)
+                and (not keyword or keyword in p["name"].lower() or keyword in p["specs"].lower())
+            ]
+            elapsed_ms = (time.perf_counter() - started) * 1000.0 + 1.1
+            if keyword and not items and query.get("strict", [""])[0] == "1":
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="PRODUCT_NOT_FOUND",
+                    duration_ms=elapsed_ms,
+                    message=f"Catalog search returned no matches for query={keyword!r}",
+                    context={"endpoint": path, "query": keyword, "category": category},
+                )
+                self._send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"error": "Không tìm thấy sản phẩm phù hợp", "products": [], "request_id": request_id},
+                    request_id,
+                )
+                return
+
+            write_json_log(
+                level="INFO",
+                request_id=request_id,
+                batch_id=batch_id,
+                event="CATALOG_VIEWED",
+                duration_ms=elapsed_ms,
+                message=f"Served {len(items)} catalog products",
+                context={"endpoint": path, "count": len(items), "category": category or "all"},
+            )
+            self._send_json(
+                HTTPStatus.OK,
+                {"products": items, "count": len(items), "request_id": request_id},
+                request_id,
+            )
+            return
+
+        if path.startswith("/api/products/"):
+            slug = path.removeprefix("/api/products/").strip("/")
+            product = PRODUCTS_BY_ID.get(slug)
+            if not product:
+                elapsed_ms = (time.perf_counter() - started) * 1000.0 + 0.6
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="PRODUCT_NOT_FOUND",
+                    duration_ms=elapsed_ms,
+                    message=f"Requested unknown product id={slug!r}",
+                    context={"endpoint": path, "product_id": slug},
+                )
+                self._send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"error": "Sản phẩm không tồn tại", "request_id": request_id},
+                    request_id,
+                )
+                return
+
+            if query.get("stock_check", [""])[0] == "partner" or product.get("partner_warehouse"):
+                time.sleep(0.72)
+                elapsed_ms = (time.perf_counter() - started) * 1000.0
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="SLOW_PARTNER_STOCK_CHECK",
+                    duration_ms=elapsed_ms,
+                    message=f"Partner warehouse stock verification exceeded 500ms for {slug}",
+                    context={"endpoint": path, "product_id": slug, "elapsed_ms": round(elapsed_ms, 2)},
+                )
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "product": product,
+                        "partner_verified": True,
+                        "latency_ms": round(elapsed_ms, 2),
+                        "request_id": request_id,
+                    },
+                    request_id,
+                )
+                return
+
+            elapsed_ms = (time.perf_counter() - started) * 1000.0 + 0.9
+            write_json_log(
+                level="INFO",
+                request_id=request_id,
+                batch_id=batch_id,
+                event="PRODUCT_DETAIL_VIEWED",
+                duration_ms=elapsed_ms,
+                message=f"Viewed product detail {slug}",
+                context={"endpoint": path, "product_id": slug},
+            )
+            self._send_json(
+                HTTPStatus.OK,
+                {"product": product, "partner_verified": False, "request_id": request_id},
+                request_id,
+            )
+            return
+
+        if path in ("/api/orders", "/api/orders/"):
+            with _ORDERS_LOCK:
+                orders = list(_RECENT_ORDERS)
+            elapsed_ms = (time.perf_counter() - started) * 1000.0 + 0.9
+            write_json_log(
+                level="INFO",
+                request_id=request_id,
+                batch_id=batch_id,
+                event="ORDER_HISTORY_VIEWED",
+                duration_ms=elapsed_ms,
+                message=f"Fetched {len(orders)} recent orders",
+                context={"endpoint": path, "count": len(orders)},
+            )
+            self._send_json(
+                HTTPStatus.OK,
+                {"orders": orders, "count": len(orders), "request_id": request_id},
                 request_id,
             )
             return
@@ -390,13 +676,102 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
 
         if path in ("/api/orders", "/api/orders/"):
             payload = self._read_json_body()
-            email = str(payload.get("email") or DEFAULT_EMAIL)
-            phone = str(payload.get("phone") or DEFAULT_PHONE)
-            card_number = str(payload.get("card_number") or DEFAULT_CARD)
-            amount = payload.get("amount", 299000)
+            email = str(payload.get("email") or DEFAULT_EMAIL).strip()
+            phone = str(payload.get("phone") or DEFAULT_PHONE).strip()
+            card_number = str(payload.get("card_number") or DEFAULT_CARD).strip()
+            customer_name = str(payload.get("customer_name") or "").strip()
+            payment_method = str(payload.get("payment_method") or "card_main").strip()
+            promo_code = str(payload.get("promo_code") or "").strip().upper()
+            raw_items = payload.get("items")
+            items = raw_items if isinstance(raw_items, list) else []
+            strict_validation = bool(payload.get("strict_validation", False))
+            partner_check = bool(payload.get("partner_check", False))
+
+            try:
+                amount = int(payload.get("amount", 299000))
+            except (TypeError, ValueError):
+                amount = 0
+
             order_id = str(payload.get("order_id") or f"ord-{uuid.uuid4().hex[:8]}")
 
+            if promo_code not in VALID_PROMO_CODES:
+                elapsed_ms = (time.perf_counter() - started) * 1000.0 + 0.9
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="INVALID_PROMO_CODE",
+                    duration_ms=elapsed_ms,
+                    message=f"Rejected checkout due to invalid promo_code={promo_code!r}",
+                    context={"endpoint": path, "promo_code": promo_code, "order_id": order_id},
+                )
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {
+                        "error": f"Mã giảm giá '{promo_code}' không hợp lệ hoặc đã hết hạn",
+                        "request_id": request_id,
+                    },
+                    request_id,
+                )
+                return
+
+            if strict_validation and (
+                not items
+                or "@" not in email
+                or "." not in email.split("@")[-1]
+                or len("".join(ch for ch in phone if ch.isdigit())) < 9
+                or amount <= 0
+            ):
+                elapsed_ms = (time.perf_counter() - started) * 1000.0 + 0.8
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="INVALID_ORDER_REQUEST",
+                    duration_ms=elapsed_ms,
+                    message="Checkout payload failed customer or cart validation",
+                    context={"endpoint": path, "order_id": order_id, "items_count": len(items)},
+                )
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {
+                        "error": "Vui lòng kiểm tra lại giỏ hàng, email và số điện thoại hợp lệ",
+                        "request_id": request_id,
+                    },
+                    request_id,
+                )
+                return
+
             auth_header = (self.headers.get("Authorization") or "").strip()
+
+            if payment_method == "member_wallet" and (
+                not auth_header or "expired" in auth_header.lower()
+            ):
+                token_for_log = auth_header or DEFAULT_BEARER
+                elapsed_ms = (time.perf_counter() - started) * 1000.0 + 1.1
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="UNAUTHORIZED_ACCESS",
+                    duration_ms=elapsed_ms,
+                    message=f"Rejected member wallet checkout with token {token_for_log}",
+                    context={
+                        "endpoint": path,
+                        "auth_header": token_for_log,
+                        "reason": "wallet_session_expired",
+                    },
+                )
+                self._send_json(
+                    HTTPStatus.UNAUTHORIZED,
+                    {
+                        "error": "Phiên ví thành viên đã hết hạn hoặc chưa xác thực",
+                        "request_id": request_id,
+                    },
+                    request_id,
+                )
+                return
+
             debug_msg = f"Validating order payload email={email} phone={phone} card={card_number}"
             if auth_header:
                 debug_msg += f" auth={auth_header}"
@@ -405,6 +780,7 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
             debug_context: dict[str, Any] = {
                 "order_id": order_id,
                 "amount": amount,
+                "payment_method": payment_method,
                 "customer": {"email": email, "phone": phone},
                 "payment": {"card_number": card_number},
             }
@@ -421,6 +797,63 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
                 context=debug_context,
             )
 
+            if payment_method == "bank_gateway_b":
+                tb_text = handle_crash(card_number, amount)
+                elapsed_ms = (time.perf_counter() - started) * 1000.0 + 3.4
+                summary = f"PaymentProcessingError: Upstream bank timeout for card {card_number}"
+                write_json_log(
+                    level="ERROR",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="PAYMENT_CRASH",
+                    duration_ms=elapsed_ms,
+                    message=summary,
+                    context={"endpoint": path, "order_id": order_id, "exception": "TimeoutError", "card_number": card_number},
+                )
+                write_multiline_log(
+                    level="ERROR",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    summary=summary,
+                    tb_text=tb_text,
+                )
+                record_order_summary(
+                    order_id=order_id,
+                    request_id=request_id,
+                    customer_name=customer_name,
+                    amount=amount,
+                    status="failed",
+                    payment_method=payment_method,
+                    card_number=card_number,
+                    items=items,
+                    error_detail="Upstream bank gateway timeout",
+                )
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {
+                        "error": "Cổng thanh toán liên ngân hàng B tạm thời không phản hồi (Timeout)",
+                        "order_id": order_id,
+                        "request_id": request_id,
+                    },
+                    request_id,
+                )
+                return
+
+            if partner_check:
+                time.sleep(0.65)
+                slow_ms = (time.perf_counter() - started) * 1000.0
+                write_json_log(
+                    level="WARN",
+                    request_id=request_id,
+                    batch_id=batch_id,
+                    event="SLOW_ORDER_PROCESSING",
+                    duration_ms=slow_ms,
+                    message=f"Partner fulfillment check took {round(slow_ms, 1)}ms for order {order_id}",
+                    context={"endpoint": path, "order_id": order_id, "threshold_ms": 500},
+                )
+
+            discount_rate = VALID_PROMO_CODES[promo_code]
+            final_amount = int(round(amount * (1.0 - discount_rate)))
             created_ms = (time.perf_counter() - started) * 1000.0 + 2.4
             write_json_log(
                 level="INFO",
@@ -429,14 +862,26 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
                 event="ORDER_CREATED",
                 duration_ms=created_ms,
                 message=f"Created order {order_id} for customer {email} phone={phone}",
-                context={"order_id": order_id, "amount": amount, "status": "created"},
+                context={"order_id": order_id, "amount": final_amount, "status": "created"},
+            )
+            summary_entry = record_order_summary(
+                order_id=order_id,
+                request_id=request_id,
+                customer_name=customer_name,
+                amount=final_amount,
+                status="created",
+                payment_method=payment_method,
+                card_number=card_number,
+                items=items,
             )
             self._send_json(
                 HTTPStatus.CREATED,
                 {
                     "status": "created",
                     "order_id": order_id,
-                    "amount": amount,
+                    "amount": final_amount,
+                    "discount_rate": discount_rate,
+                    "order": summary_entry,
                     "request_id": request_id,
                 },
                 request_id,
@@ -453,6 +898,23 @@ class OrderRequestHandler(BaseHTTPRequestHandler):
             message=f"Unknown POST path requested: {path}",
             context={"endpoint": path},
         )
+        self._send_json(
+            HTTPStatus.NOT_FOUND,
+            {"error": "not_found", "request_id": request_id},
+            request_id,
+        )
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        path = urllib.parse.urlsplit(self.path).path
+        request_id, _ = self._get_correlation_headers()
+        if path in ("/api/ops/alerts", "/api/ops/alerts/"):
+            ok = clear_webhook_alerts()
+            self._send_json(
+                HTTPStatus.OK if ok else HTTPStatus.BAD_GATEWAY,
+                {"cleared": ok, "request_id": request_id},
+                request_id,
+            )
+            return
         self._send_json(
             HTTPStatus.NOT_FOUND,
             {"error": "not_found", "request_id": request_id},
