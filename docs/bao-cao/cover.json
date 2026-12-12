@@ -1,0 +1,29 @@
+{
+  "school": "HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG",
+  "faculty": "VIỆN KHOA HỌC KỸ THUẬT BƯU ĐIỆN",
+  "docType": "BÁO CÁO BÀI TẬP LỚN",
+  "courseTitleLines": [
+    "THỰC HÀNH DEVOPS"
+  ],
+  "topicTitle": "ĐỀ TÀI:\nXÂY DỰNG HỆ THỐNG QUẢN LÝ LOG TẬP TRUNG\nVỚI EFK VÀ GRAFANA LOKI",
+  "lecturerLabel": "Giảng viên hướng dẫn:",
+  "lecturer": "[Cập nhật họ tên giảng viên]",
+  "courseCodeLabel": "Lớp học phần:",
+  "courseCode": "RIPT1417-20261-01",
+  "groupLabel": "Nhóm thực hiện:",
+  "group": "Nhóm 7",
+  "membersLabel": "Sinh viên thực hiện:",
+  "members": [
+    "Nguyễn Xuân Bắc – B23DCCC016",
+    "Đặng Thành Công – B23DCCC024",
+    "Nguyễn Trung Dân – B23DCCC028",
+    "Phạm Xuân Kỳ – B23DCCC092",
+    "Nguyễn Đức Thành – B23DCCC152"
+  ],
+  "locationYear": "Hà Nội – 2026",
+  "tocTitle": "MỤC LỤC",
+  "showCoverBorder": true,
+  "coverBorder": "cover_border.png",
+  "primaryLogo": "logo_ptit.png",
+  "facultyLogo": "logo_ript.png"
+}

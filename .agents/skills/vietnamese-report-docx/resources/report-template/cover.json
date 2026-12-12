@@ -1,0 +1,26 @@
+{
+  "school": "HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG",
+  "faculty": "[TÊN KHOA / VIỆN]",
+  "docType": "BÁO CÁO BÀI TẬP LỚN",
+  "courseTitleLines": [
+    "TÊN HỌC PHẦN / MÔN HỌC"
+  ],
+  "topicTitle": "ĐỀ TÀI:\nPHÂN TÍCH, THIẾT KẾ VÀ XÂY DỰNG HỆ THỐNG MẪU",
+  "lecturerLabel": "Giảng viên hướng dẫn:",
+  "lecturer": "[Họ và tên giảng viên]",
+  "courseCodeLabel": "Lớp học phần:",
+  "courseCode": "[Mã lớp học phần]",
+  "groupLabel": "Nhóm thực hiện:",
+  "group": "[Nhóm ...]",
+  "membersLabel": "Sinh viên thực hiện:",
+  "members": [
+    "[Họ và tên sinh viên 1] – [Mã SV 1]",
+    "[Họ và tên sinh viên 2] – [Mã SV 2]"
+  ],
+  "locationYear": "Hà Nội – 2026",
+  "tocTitle": "MỤC LỤC",
+  "showCoverBorder": true,
+  "coverBorder": "cover_border.png",
+  "primaryLogo": "logo_ptit.png",
+  "facultyLogo": ""
+}

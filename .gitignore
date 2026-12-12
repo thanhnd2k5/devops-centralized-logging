@@ -23,9 +23,10 @@ tmp/
 node_modules/
 frontend/dist/
 
-# Build / Export archives (do not commit final zip into repo)
+# Build / Export archives (do not commit final zip or intermediate build files into repo)
 *.zip
-docs/bao-cao/build/
+docs/bao-cao/build/*
+!docs/bao-cao/build/bao-cao.pdf
 
 # Local course governance & audit notes (kept outside technical repo)
 .local/
